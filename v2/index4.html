@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Java Collections Benchmark Report</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+  </style>
+</head>
+
+<body class="bg-slate-950 text-slate-200 font-sans">
+
+<!-- Header -->
+<header class="border-b border-slate-800">
+  <div class="max-w-7xl mx-auto px-6 py-6">
+    <h1 class="text-3xl font-bold text-white">
+      Java Standard Library Collections Benchmark
+    </h1>
+    <p class="text-slate-400 mt-2">
+      ArrayList vs LinkedList vs Synchronized ArrayList — Performance, Memory, and Concurrency Analysis
+    </p>
+  </div>
+</header>
+
+<!-- Tabs -->
+<nav class="border-b border-slate-800 bg-slate-900">
+  <div class="max-w-7xl mx-auto px-6 flex space-x-6 text-sm font-semibold">
+    <button onclick="showTab('summary')" class="py-4 text-indigo-400">Summary</button>
+    <button onclick="showTab('system')" class="py-4">System Specification</button>
+    <button onclick="showTab('methodology')" class="py-4">Methodology</button>
+    <button onclick="showTab('workload')" class="py-4">Workload Design</button>
+    <button onclick="showTab('metrics')" class="py-4">Metrics</button>
+    <button onclick="showTab('results')" class="py-4">Results</button>
+    <button onclick="showTab('conclusions')" class="py-4">Conclusions</button>
+    <button onclick="showTab('references')" class="py-4">References</button>
+  </div>
+</nav>
+
+<!-- Content -->
+<main class="max-w-7xl mx-auto px-6 py-10 space-y-16">
+
+<!-- EXECUTIVE SUMMARY -->
+<section id="summary" class="tab-content active">
+  <h2 class="text-2xl font-bold mb-4">Executive Summary</h2>
+  <p class="text-slate-300 leading-relaxed max-w-4xl">
+    This benchmark evaluates the performance characteristics of core Java collection
+    implementations under controlled synthetic workloads. The study focuses on
+    throughput, latency distribution, and memory efficiency across single-threaded
+    and concurrent scenarios.
+  </p>
+
+  <ul class="mt-6 list-disc list-inside text-slate-400 space-y-2">
+    <li><strong>ArrayList</strong> consistently delivers the highest throughput for indexed access and iteration.</li>
+    <li><strong>LinkedList</strong> exhibits poor cache locality and degraded iteration performance.</li>
+    <li><strong>Synchronized Lists</strong> incur measurable contention overhead under multi-threaded workloads.</li>
+  </ul>
+</section>
+
+<!-- SYSTEM SPECIFICATION -->
+<section id="system" class="tab-content">
+  <h2 class="text-2xl font-bold mb-6">System Specification</h2>
+
+  <h3 class="text-xl font-semibold mt-6">Execution Environment</h3>
+  <ul class="mt-3 text-slate-400 space-y-1">
+    <li>JVM: OpenJDK HotSpot</li>
+    <li>Version: Java 21 LTS</li>
+    <li>Garbage Collectors: G1, ZGC, Shenandoah, Serial</li>
+    <li>Heap Sizing: Fixed (`-Xms = -Xmx`)</li>
+    <li>JIT: Tiered Compilation Enabled</li>
+  </ul>
+
+  <h3 class="text-xl font-semibold mt-8">Hardware Model</h3>
+  <ul class="mt-3 text-slate-400 space-y-1">
+    <li>CPU: x86-64, multi-core, shared L3 cache</li>
+    <li>Memory: UMA DDR4</li>
+    <li>Storage: NVMe SSD (non-persistent workloads)</li>
+    <li>OS: Linux (CFS scheduler, recent kernel)</li>
+  </ul>
+</section>
+
+<!-- METHODOLOGY -->
+<section id="methodology" class="tab-content">
+  <h2 class="text-2xl font-bold mb-6">Methodology</h2>
+
+  <p class="text-slate-300 max-w-4xl">
+    Benchmarks follow a structured microbenchmarking methodology inspired by JMH,
+    emphasizing isolation, warm-up stabilization, and statistically meaningful sampling.
+  </p>
+
+  <h3 class="text-xl font-semibold mt-8">Threats to Validity</h3>
+  <ul class="mt-3 text-slate-400 space-y-2">
+    <li>JIT warm-up and tiered compilation transitions</li>
+    <li>GC pauses and adaptive heap resizing</li>
+    <li>CPU frequency scaling and OS background noise</li>
+  </ul>
+</section>
+
+<!-- WORKLOAD DESIGN -->
+<section id="workload" class="tab-content">
+  <h2 class="text-2xl font-bold mb-6">Workload Design</h2>
+
+  <h3 class="text-xl font-semibold">Operation Mix</h3>
+  <ul class="mt-3 text-slate-400 space-y-1">
+    <li>Insert, Lookup, Update, Remove</li>
+    <li>Sequential iteration</li>
+    <li>Read-heavy, Write-heavy, Balanced mixes</li>
+  </ul>
+
+  <h3 class="text-xl font-semibold mt-8">Data Characteristics</h3>
+  <ul class="mt-3 text-slate-400 space-y-1">
+    <li>Primitive wrappers, Strings, custom objects</li>
+    <li>Cardinality: 10² → 10⁶+</li>
+    <li>Uniform, skewed, and adversarial distributions</li>
+  </ul>
+</section>
+
+<!-- METRICS -->
+<section id="metrics" class="tab-content">
+  <h2 class="text-2xl font-bold mb-6">Performance Metrics</h2>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <div class="bg-slate-900 p-6 rounded-xl">
+      <h4 class="font-semibold">Throughput</h4>
+      <p class="text-slate-400 text-sm mt-2">Operations per second</p>
+    </div>
+
+    <div class="bg-slate-900 p-6 rounded-xl">
+      <h4 class="font-semibold">Latency</h4>
+      <p class="text-slate-400 text-sm mt-2">Mean, P90, P99</p>
+    </div>
+
+    <div class="bg-slate-900 p-6 rounded-xl">
+      <h4 class="font-semibold">Memory Footprint</h4>
+      <p class="text-slate-400 text-sm mt-2">Bytes per element</p>
+    </div>
+  </div>
+</section>
+
+<!-- RESULTS -->
+<section id="results" class="tab-content">
+  <h2 class="text-2xl font-bold mb-6">Synthetic Results</h2>
+
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm border border-slate-800">
+      <thead class="bg-slate-900">
+        <tr>
+          <th class="p-3 text-left">Workload</th>
+          <th class="p-3">ArrayList</th>
+          <th class="p-3">LinkedList</th>
+          <th class="p-3">SynchronizedList</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="border-t border-slate-800">
+          <td class="p-3">Throughput (ops/sec)</td>
+          <td class="p-3">125M</td>
+          <td class="p-3">42M</td>
+          <td class="p-3">78M</td>
+        </tr>
+        <tr class="border-t border-slate-800">
+          <td class="p-3">Mean Latency (ns)</td>
+          <td class="p-3">8.1</td>
+          <td class="p-3">29.7</td>
+          <td class="p-3">14.4</td>
+        </tr>
+        <tr class="border-t border-slate-800">
+          <td class="p-3">Memory / Element</td>
+          <td class="p-3">16 B</td>
+          <td class="p-3">48 B</td>
+          <td class="p-3">20 B</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="mt-6 text-slate-400 max-w-4xl">
+    Results illustrate the impact of memory locality, pointer chasing,
+    and synchronization overhead under representative workloads.
+  </p>
+</section>
+
+<!-- CONCLUSIONS -->
+<section id="conclusions" class="tab-content">
+  <h2 class="text-2xl font-bold mb-6">Conclusions</h2>
+
+  <p class="text-slate-300 max-w-4xl leading-relaxed">
+    ArrayList remains the preferred default for most workloads due to superior cache
+    locality and predictable performance. LinkedList should be avoided in performance-
+    critical paths. Synchronized collections introduce non-trivial overhead and should
+    be replaced with modern concurrent data structures where possible.
+  </p>
+</section>
+
+<!-- REFERENCES -->
+<section id="references" class="tab-content">
+  <h2 class="text-2xl font-bold mb-6">References</h2>
+  <ul class="list-disc list-inside text-slate-400 space-y-2">
+    <li>OpenJDK JVM Specification</li>
+    <li>Java Microbenchmark Harness (JMH)</li>
+    <li>Mechanical Sympathy — Cache Locality</li>
+  </ul>
+</section>
+
+</main>
+
+<script>
+function showTab(id) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+</script>
+
+</body>
+</html>
+

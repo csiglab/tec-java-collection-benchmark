@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Java Collection Benchmarks | System Analysis</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@1/css/pico.min.css">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --accent: #3498db;
+        }
+        body { font-size: 16px; line-height: 1.6; }
+        nav.sidebar { height: 100%; border-right: 1px solid #e1e4e8; padding: 20px; }
+        .grid-container { display: grid; grid-template-columns: 250px 1fr; gap: 2rem; }
+        header { border-bottom: 1px solid #eee; margin-bottom: 2rem; }
+        .card { padding: 1.5rem; border-radius: 8px; border: 1px solid #eee; background: #fff; margin-bottom: 1.5rem; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .tag { display: inline-block; padding: 2px 8px; border-radius: 4px; background: #f0f2f5; font-size: 0.8rem; font-weight: bold; margin-right: 5px; }
+        .metric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; }
+        h2 { color: var(--primary); border-left: 5px solid var(--accent); padding-left: 15px; }
+        footer { margin-top: 3rem; text-align: center; font-size: 0.9rem; opacity: 0.7; }
+        @media (max-width: 900px) { .grid-container { grid-template-columns: 1fr; } .sidebar { display: none; } }
+    </style>
+</head>
+<body>
+
+    <main class="container-fluid">
+        <div class="grid-container">
+            <aside class="sidebar">
+                <nav>
+                    <ul>
+                        <li><strong>Benchmark Sections</strong></li>
+                        <li><a href="#system">1. System Model</a></li>
+                        <li><a href="#workload">2. Workload Design</a></li>
+                        <li><a href="#evaluation">3. Evaluation</a></li>
+                        <li><a href="#collection">4. Data Collection</a></li>
+                        <li><a href="#visualization">5. Visualization</a></li>
+                    </ul>
+                </nav>
+            </aside>
+
+            <section>
+                <header>
+                    <h1>Java Collections Benchmark Specification</h1>
+                    <p>Comprehensive performance analysis of JVM collection frameworks across varied hardware architectures.</p>
+                </header>
+
+                <article id="system">
+                    <h2>1. System Model</h2>
+                    <div class="grid">
+                        <div class="card">
+                            <kbd>Execution Environment</kbd>
+                            <ul>
+                                <li><strong>JVM:</strong> OpenJDK HotSpot (Tiered JIT)</li>
+                                <li><strong>GC:</strong> G1, ZGC, Shenandoah</li>
+                                <li><strong>Heap:</strong> <code>Xms</code> / <code>Xmx</code> Strategy</li>
+                            </ul>
+                        </div>
+                        <div class="card">
+                            <kbd>Hardware Model</kbd>
+                            <ul>
+                                <li><strong>CPU:</strong> NUMA/UMA Architecture</li>
+                                <li><strong>Cache:</strong> L1/L2/L3 Hierarchy</li>
+                                <li><strong>OS:</strong> Kernel-level scheduling</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="card" style="border-top: 4px solid #e74c3c;">
+                        <strong>Threats to Validity:</strong> 
+                        <span class="tag">JIT Warm-up</span> <span class="tag">GC Noise</span> <span class="tag">CPU Scaling</span>
+                    </div>
+                </article>
+
+                <article id="workload">
+                    <h2>2. Workload Design</h2>
+                    <div class="card">
+                        <h3>Operation Mix & Distribution</h3>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Workload Type</th>
+                                    <th>Operation Mix</th>
+                                    <th>Target Data</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Read-Heavy</td>
+                                    <td>95% Lookup / 5% Write</td>
+                                    <td>Uniform Distribution</td>
+                                </tr>
+                                <tr>
+                                    <td>Write-Heavy</td>
+                                    <td>70% Insert / 30% Remove</td>
+                                    <td>Zipfian (Skewed)</td>
+                                </tr>
+                                <tr>
+                                    <td>Adversarial</td>
+                                    <td>High Collision Keys</td>
+                                    <td>Hash Collision Focus</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </article>
+
+                <article id="evaluation">
+                    <h2>3. Evaluation Criteria Specification</h2>
+                    <div class="metric-grid">
+                        <div class="card">
+                            <h4>Performance</h4>
+                            <small>Throughput (ops/sec) & Latency Percentiles (P50, P99, P99.9)</small>
+                        </div>
+                        <div class="card">
+                            <h4>Memory</h4>
+                            <small>Footprint per element, GC pressure, and allocation rates.</small>
+                        </div>
+                        <div class="card">
+                            <h4>Complexity</h4>
+                            <small>O(1) vs O(log n) vs O(n) empirical trends.</small>
+                        </div>
+                    </div>
+                </article>
+
+                <article id="collection">
+                    <h2>4. Data Collection</h2>
+                    <blockquote>
+                        <strong>Tooling:</strong> Utilising <strong>JMH (Java Microbenchmark Harness)</strong> for statistical rigor, avoiding dead-code elimination, and managing fresh JVM forks.
+                    </blockquote>
+                    <div class="grid">
+                        <ul>
+                            <li><strong>JVM Logs:</strong> GC logs and JFR snapshots.</li>
+                            <li><strong>Strategy:</strong> Multi-fork, multi-iteration sampling.</li>
+                        </ul>
+                    </div>
+                </article>
+
+                <article id="visualization">
+                    <h2>5. Visualization Strategy</h2>
+                    <div class="card">
+                        <div class="grid">
+                            <div>
+                                <h5>Performance Plots</h5>
+                                <ul>
+                                    <li>Throughput vs. Collection Size</li>
+                                    <li>Speedup vs. Thread Count</li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h5>Comparative Analysis</h5>
+                                <ul>
+                                    <li>Heatmaps: Workload × Collection</li>
+                                    <li>Complexity log-log plots</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <footer>
+                    <p>Generated for Java Systems Performance Engineering &copy; 2026</p>
+                </footer>
+            </section>
+        </div>
+    </main>
+
+</body>
+</html>

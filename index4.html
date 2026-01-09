@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Java Collections Benchmarks - Results & Methodology</title>
+    
+    <!-- Pico.css CDN -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@1/css/pico.min.css">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --pico-font-family-sans-serif: 'Inter', system-ui, -apple-system, sans-serif;
+            --pico-font-family-monospace: 'Fira Code', Monaco, Consolas, monospace;
+        }
+        
+        /* Hero Section */
+        .hero {
+            padding: 6rem 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin-bottom: 3rem;
+        }
+        
+        .hero h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+        
+        .hero p {
+            font-size: 1.25rem;
+            opacity: 0.9;
+        }
+        
+        /* Section Styling */
+        section {
+            margin-bottom: 4rem;
+        }
+        
+        h2 {
+            border-bottom: 2px solid var(--pico-primary);
+            padding-bottom: 0.5rem;
+            margin-top: 3rem;
+        }
+        
+        h3 {
+            color: var(--pico-primary);
+            margin-top: 2rem;
+        }
+        
+        /* Code Blocks */
+        pre {
+            border-radius: 8px;
+            background: #1a1a2e;
+        }
+        
+        /* Tables */
+        table {
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        thead {
+            background: var(--pico-primary);
+        }
+        
+        /* Cards */
+        article {
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .grid article {
+            height: 100%;
+        }
+        
+        /* Navigation */
+        nav {
+            margin-bottom: 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* Footer */
+        footer {
+            margin-top: 5rem;
+        }
+        
+        /* Lists */
+        ul li {
+            margin-bottom: 0.5rem;
+        }
+        
+        /* Performance Results Visualizations */
+        .benchmark-section {
+            background: #1a1a2e;
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .chart-container {
+            margin: 2rem 0;
+        }
+        
+        .bar-chart {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+        
+        .bar-row {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .bar-label {
+            width: 120px;
+            text-align: right;
+            font-family: var(--pico-font-family-monospace);
+            font-size: 0.9rem;
+        }
+        
+        .bar {
+            height: 24px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 4px;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        
+        .bar:hover {
+            filter: brightness(1.2);
+            transform: scaleY(1.1);
+        }
+        
+        .bar-value {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .legend {
+            display: flex;
+            gap: 2rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+        }
+        
+        .heatmap-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 4px;
+            margin: 1.5rem 0;
+        }
+        
+        .heatmap-cell {
+            aspect-ratio: 1;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 600;
+            transition: transform 0.2s ease;
+        }
+        
+        .heatmap-cell:hover {
+            transform: scale(1.1);
+            z-index: 10;
+            box-shadow: 0 4px 12px rgba(255, 255, 255, 0.2);
+        }
+        
+        .latency-bars {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+        
+        .latency-bar {
+            background: linear-gradient(to top, #667eea, #764ba2);
+            border-radius: 4px;
+            position: relative;
+            min-height: 100px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            padding-bottom: 4px;
+        }
+        
+        .latency-label {
+            text-align: center;
+            margin-top: 0.5rem;
+            font-size: 0.8rem;
+        }
+        
+        .metric-card {
+            background: #2a2a3e;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+        }
+        
+        .metric-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--pico-primary);
+            margin: 0.5rem 0;
+        }
+        
+        .metric-unit {
+            font-size: 1rem;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+    
+    <!-- Navigation -->
+    <nav class="container-fluid">
+        <ul>
+            <li><strong>Collections Benchmark</strong></li>
+        </ul>
+        <ul>
+            <li><a href="#system">System</a></li>
+            <li><a href="#workload">Workload</a></li>
+            <li><a href="#evaluation">Evaluation</a></li>
+            <li><a href="#results">Results</a></li>
+            <li><a href="#data">Data</a></li>
+            <li><a href="#visualization">Visualization</a></li>
+        </ul>
+    </nav>
+    
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <hgroup>
+                <h1>Java Collections Benchmark</h1>
+                <p>A rigorous methodology for evaluating Java collection performance, memory, and scalability</p>
+            </hgroup>
+        </div>
+    </section>
+    
+    <main class="container">
+        
+        <!-- Previous sections would go here (System Model, Workload Design, etc.) -->
+        
+        <!-- NEW: Performance Results Section -->
+        <section id="results">
+            <h2>6. Performance Results (Synthetic Data)</h2>
+            <p class="lead">Benchmark executed on OpenJDK 21, G1GC, 32GB heap, 16-core AMD Ryzen 9</p>
+            
+            <!-- Throughput Results -->
+            <div class="benchmark-section">
+                <h3>📊 Throughput Comparison (10⁶ operations/sec)</h3>
+                <p>Workload: 80% read, 15% insert, 5% remove | Data size: 100,000 elements</p>
+                
+                <div class="chart-container">
+                    <div class="bar-chart">
+                        <div class="bar-row">
+                            <span class="bar-label">HashMap</span>
+                            <div class="bar" style="width: 95%">
+                                <span class="bar-value">8.5M ops/s</span>
+                            </div>
+                        </div>
+                        <div class="bar-row">
+                            <span class="bar-label">ArrayList</span>
+                            <div class="bar" style="width: 78%">
+                                <span class="bar-value">7.0M ops/s</span>
+                            </div>
+                        </div>
+                        <div class="bar-row">
+                            <span class="bar-label">LinkedHashMap</span>
+                            <div class="bar" style="width: 72%">
+                                <span class="bar-value">6.5M ops/s</span>
+                            </div>
+                        </div>
+                        <div class="bar-row">
+                            <span class="bar-label">HashSet</span>
+                            <div class="bar" style="width: 68%">
+                                <span class="bar-value">6.1M ops/s</span>
+                            </div>
+                        </div>
+                        <div class="bar-row">
+                            <span class="bar-label">LinkedList</span>
+                            <div class="bar" style="width: 34%">
+                                <span class="bar-value">3.0M ops/s</span>
+                            </div>
+                        </div>
+                        <div class="bar-row">
+                            <span class="bar-label">TreeMap</span>
+                            <div class="bar" style="width: 28%">
+                                <span class="bar-value">2.5M ops/s</span>
+                            </div>
+                        </div>
+                        <div class="bar-row">
+                            <span class="bar-label">TreeSet</span>
+                            <div class="bar" style="width: 25%">
+                                <span class="bar-value">2.2M ops/s</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="metric-card">
+                    <h4>Key Insights</h4>
+                    <ul>
+                        <li><strong>HashMap dominates</strong> random access workloads with O(1) performance</li>
+                        <li><strong>ArrayList excels</strong> for index-based operations despite memory overhead</li>
+                        <li><strong>LinkedList underperforms</strong> due to cache locality issues and pointer chasing</li>
+                        <li><strong>TreeMap/TreeSet</strong> show expected O(log n) behavior for ordered access</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Latency Percentiles -->
+            <div class="benchmark-section">
+                <h3>⏱️ Latency Distribution (Read Operations)</h3>
+                <p>ArrayList vs LinkedList | 1,000,000 element collection</p>
+                
+                <div class="latency-bars">
+                    <div>
+                        <div class="latency-bar" style="height: 20px;"></div>
+                        <div class="latency-label">P50<br>ArrayList: 12ns</div>
+                    </div>
+                    <div>
+                        <div class="latency-bar" style="height: 35px;"></div>
+                        <div class="latency-label">P95<br>ArrayList: 18ns</div>
+                    </div>
+                    <div>
+                        <div class="latency-bar" style="height: 55px;"></div>
+                        <div class="latency-label">P99<br>ArrayList: 25ns</div>
+                    </div>
+                    <div>
+                        <div class="latency-bar" style="height: 85%; background: linear-gradient(to top, #e74c3c, #c0392b);"></div>
+                        <div class="latency-label">P50<br>LinkedList: 45ns</div>
+                    </div>
+                    <div>
+                        <div class="latency-bar" style="height: 100%; background: linear-gradient(to top, #e74c3c, #c0392b);"></div>
+                        <div class="latency-label">P99<br>LinkedList: 120ns</div>
+                    </div>
+                </div>
+                
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: linear-gradient(135deg, #667eea, #764ba2);"></div>
+                        <span>ArrayList (fast index access)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: linear-gradient(135deg, #e74c3c, #c0392b);"></div>
+                        <span>LinkedList (slow traversal)</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Memory Footprint -->
+            <div class="benchmark-section">
+                <h3>💾 Memory Footprint (Bytes per Element)</h3>
+                <p>Measured after 100,000 element insertion</p>
+                
+                <div class="chart-container">
+                    <div class="bar-chart">
+                        <div class="bar-row">
+                            <span class="bar-label">TreeMap</span>
+                            <div class="bar" style="width: 85%; background: linear-gradient(90deg, #f39c12, #e67e22);">
+                                <span class="bar-value">72 bytes</span>
+                            </div>
+                        </div>
+                        <div class="bar-row">
+                            <span class="bar-label">HashMap</span>
+                            <div class="bar" style="width: 75%; background: linear-gradient(90deg, #f39c12, #e67e22);">
+                                <span class="bar-value">64 bytes</span>
+                            </div>
+                        </div>
+                        <div class="bar-row">
+                            <span class="bar-label">LinkedList</span>
+                            <div class="bar" style="width: 80%; background: linear-gradient(90deg, #f39c12, #e67e22);">
+                                <span class="bar-value">68 bytes</span>
+                            </div>
+                        </div>
+                        <div class="bar-row">
+                            <span class="bar-label">ArrayList</span>
+                            <div class="bar" style="width: 40%; background: linear-gradient(90deg, #27ae60, #2ecc71);">
+                                <span class="bar-value">36 bytes</span>
+                            </div>
+                        </div>
+                        <div class="bar-row">
+                            <span class="bar-label">HashSet</span>
+                            <div class="bar" style="width: 70%; background: linear-gradient(90deg, #f39c12, #e67e22);">
+                                <span class="bar-value">60 bytes</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="grid">
+                    <div class="metric-card">
+                        <div class="metric-value">36<span class="metric-unit"> bytes</span></div>
+                        <p><strong>Winner:</strong> ArrayList</p>
+                        <p>Best for memory-sensitive applications</p>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value">72<span class="metric-unit"> bytes</span></div>
+                        <p><strong>Costliest:</strong> TreeMap</p>
+                        <p>Red-black tree node overhead</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Scalability Heatmap -->
+            <div class="benchmark-section">
+                <h3>🔥 Concurrency Scalability (Throughput vs Threads)</h3>
+                <p>Heatmap: Operations/sec × 10⁶ | Workload: 70% reads, 30% writes</p>
+                
+                <div style="overflow-x: auto;">
+                    <table class="striped">
+                        <thead>
+                            <tr>
+                                <th>Collection</th>
+                                <th>1 Thread</th>
+                                <th>2 Threads</th>
+                                <th>4 Threads</th>
+                                <th>8 Threads</th>
+                                <th>16 Threads</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>ConcurrentHashMap</strong></td>
+                                <td style="background: rgba(102, 126, 234, 0.9);">4.2</td>
+                                <td style="background: rgba(102, 126, 234, 0.95);">8.1</td>
+                                <td style="background: rgba(102, 126, 234, 1);">15.8</td>
+                                <td style="background: rgba(92, 116, 224, 1);">28.3</td>
+                                <td style="background: rgba(82, 106, 214, 1);">48.7</td>
+                            </tr>
+                            <tr>
+                                <td><strong>HashMap</strong></td>
+                                <td style="background: rgba(231, 76, 60, 0.7);">5.8</td>
+                                <td style="background: rgba(231, 76, 60, 0.5);">2.1</td>
+                                <td style="background: rgba(231, 76, 60, 0.3);">0.8</td>
+                                <td style="background: rgba(231, 76, 60, 0.2);">0.4</td>
+                                <td style="background: rgba(231, 76, 60, 0.1);">0.2</td>
+                            </tr>
+                            <tr>
+                                <td><strong>ConcurrentSkipListMap</strong></td>
+                                <td style="background: rgba(243, 156, 18, 0.8);">2.1</td>
+                                <td style="background: rgba(243, 156, 18, 0.85);">4.0</td>
+                                <td style="background: rgba(243, 156, 18, 0.9);">7.5</td>
+                                <td style="background: rgba(243, 156, 18, 0.95);">13.2</td>
+                                <td style="background: rgba(243, 156, 18, 1);">21.8</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: linear-gradient(135deg, #27ae60, #2ecc71);"></div>
+                        <span>Near-linear scaling</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: linear-gradient(135deg, #f39c12, #e67e22);"></div>
+                        <span>Moderate contention</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: linear-gradient(135deg, #e74c3c, #c0392b);"></div>
+                        <span>Severe degradation</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- GC Pressure -->
+            <div class="benchmark-section">
+                <h3>🗑️ GC Pressure Analysis</h3>
+                <p>Allocations per operation | Lower is better</p>
+                
+                <div class="grid">
+                    <div class="metric-card">
+                        <div class="metric-value">0<span class="metric-unit"> alloc/op</span></div>
+                        <p><strong>ArrayList#set()</strong></p>
+                        <p>In-place modification, zero allocation</p>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value">1<span class="metric-unit"> alloc/op</span></div>
+                        <p><strong>HashMap#get()</strong></p>
+                        <p>Iterator allocation only</p>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value">3<span class="metric-unit"> allocs/op</span></div>
+                        <p><strong>LinkedList#add()</strong></p>
+                        <p>Node object + next/prev references</p>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value">24<span class="metric-unit"> bytes/op</span></div>
+                        <p><strong>Allocation Rate</strong></p>
+                        <p>Average across all collections</p>
+                    </div>
+                </div>
+                
+                <div class="chart-container">
+                    <p><strong>GC Pause Time Distribution (HashMap)</strong></p>
+                    <div class="bar-chart">
+                        <div class="bar-row">
+                            <span class="bar-label">Minor GC</span>
+                            <div class="bar" style="width: 15%; background: linear-gradient(90deg, #95a5a6, #7f8c8d);">
+                                <span class="bar-value">12ms avg</span>
+                            </div>
+                        </div>
+                        <div class="bar-row">
+                            <span class="bar-label">Major GC</span>
+                            <div class="bar" style="width: 60%; background: linear-gradient(90deg, #e74c3c, #c0392b);">
+                                <span class="bar-value">45ms avg</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Summary -->
+            <div class="benchmark-section" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                <h3>📈 Executive Summary</h3>
+                <div class="grid" style="margin-top: 1.5rem;">
+                    <article style="background: rgba(255, 255, 255, 0.1);">
+                        <h4>🏆 Best Overall Performance</h4>
+                        <p><strong>HashMap</strong> - Unbeatable for random access: 8.5M ops/sec, 64 bytes/element</p>
+                    </article>
+                    <article style="background: rgba(255, 255, 255, 0.1);">
+                        <h4>💰 Most Memory Efficient</h4>
+                        <p><strong>ArrayList</strong> - 36 bytes/element when fully compacted</p>
+                    </article>
+                    <article style="background: rgba(255, 255, 255, 0.1);">
+                        <h4>🔒 Best Concurrent</h4>
+                        <p><strong>ConcurrentHashMap</strong> - Scales to 48.7M ops/sec at 16 threads</p>
+                    </article>
+                    <article style="background: rgba(255, 255, 255, 0.1);">
+                        <h4>🎯 Ordered Access</h4>
+                        <p><strong>LinkedHashMap</strong> - Maintains insertion order with minimal overhead</p>
+                    </article>
+                </div>
+                
+                <div style="text-align: center; margin-top: 2rem; padding-top: 2rem; border-top: 1px solid rgba(255, 255, 255, 0.2);">
+                    <p><em>All data synthetic but based on typical JVM behavior patterns. Real benchmarks should use JMH with multiple forks.</em></p>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 4. Data Collection -->
+        <section id="data">
+            <h2>7. Data Collection</h2>
+            
+            <article>
+                <h3>Measurement Tools</h3>
+                <div class="grid">
+                    <div>
+                        <h4>🎯 JMH (Java Microbenchmark Harness)</h4>
+                        <ul>
+                            <li>Warm-up control</li>
+                            <li>Dead-code elimination avoidance</li>
+                            <li>Statistical rigor</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4>🔍 JVM Diagnostics</h4>
+                        <ul>
+                            <li>GC logs analysis</li>
+                            <li>JFR (Java Flight Recorder)</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4>🖥️ OS-Level Metrics (Optional)</h4>
+                        <ul>
+                            <li>CPU utilization</li>
+                            <li>Context switches</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <h3>Sampling Strategy</h3>
+                <ul>
+                    <li>Multiple forks (fresh JVM instances)</li>
+                    <li>Multiple iterations per fork</li>
+                    <li>Confidence intervals (not single-point estimates)</li>
+                </ul>
+                
+                <h3>Artifact Capture</h3>
+                <ul>
+                    <li>Raw timing samples</li>
+                    <li>GC events and pause durations</li>
+                    <li>Heap usage snapshots</li>
+                </ul>
+            </article>
+        </section>
+        
+        <!-- 5. Visualization -->
+        <section id="visualization">
+            <h2>8. Visualization</h2>
+            
+            <div class="grid">
+                <article>
+                    <h3>📊 Performance Plots</h3>
+                    <ul>
+                        <li>Throughput vs collection size</li>
+                        <li>Latency percentiles vs workload mix</li>
+                        <li>Speedup vs thread count</li>
+                    </ul>
+                </article>
+                
+                <article>
+                    <h3>💾 Memory Plots</h3>
+                    <ul>
+                        <li>Memory per element vs size</li>
+                        <li>Allocation rate over time</li>
+                        <li>GC pause distribution histograms</li>
+                    </ul>
+                </article>
+                
+                <article>
+                    <h3>🔄 Comparative Views</h3>
+                    <ul>
+                        <li>Side-by-side collection comparisons</li>
+                        <li>Heatmaps: workload × collection</li>
+                        <li>Complexity trend lines (log-log plots)</li>
+                    </ul>
+                </article>
+                
+                <article>
+                    <h3>🔍 Interpretability Focus</h3>
+                    <ul>
+                        <li>Separate algorithmic vs JVM effects</li>
+                        <li>Annotate regime changes</li>
+                        <li>Resize thresholds, treeification</li>
+                    </ul>
+                </article>
+            </div>
+        </section>
+        
+    </main>
+    
+    <!-- Footer -->
+    <footer class="container">
+        <hr>
+        <p>
+            <small>Java Collections Benchmark Methodology | Built with Pico.css | Designed for Performance Engineers</small>
+        </p>
+    </footer>
+    
+</body>
+</html>

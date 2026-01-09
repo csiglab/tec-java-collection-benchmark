@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Java Collections Benchmark Report</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Pico.css (Classless, Elegant) -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/@picocss/pico@2.0.6/css/pico.min.css"
+  />
+
+  <style>
+    :root {
+      --accent: #4f46e5;
+    }
+
+    header {
+      border-bottom: 1px solid #ddd;
+      margin-bottom: 3rem;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.6rem;
+      border-radius: 0.4rem;
+      background: var(--accent);
+      color: white;
+      font-size: 0.75rem;
+      margin-left: 0.5rem;
+    }
+
+    .tab-bar {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+      overflow-x: auto;
+    }
+
+    .tab-bar button {
+      white-space: nowrap;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    table th {
+      background-color: #f5f5f5;
+    }
+
+    footer {
+      margin-top: 4rem;
+      padding-top: 2rem;
+      border-top: 1px solid #ddd;
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+
+<body>
+
+<header class="container">
+  <h1>
+    Java Standard Library Collections Benchmark
+    <span class="badge">Synthetic Results</span>
+  </h1>
+  <p>
+    Comparative performance evaluation of <strong>ArrayList</strong>,
+    <strong>LinkedList</strong>, and
+    <strong>Collections.synchronizedList(ArrayList)</strong>
+    under controlled workloads.
+  </p>
+</header>
+
+<main class="container">
+
+  <!-- Introduction -->
+  <section>
+    <h2>1. Introduction</h2>
+    <p>
+      This report presents a systematic benchmark of selected Java Standard
+      Library collection implementations. The objective is to characterize
+      their performance behavior across representative workloads, focusing on
+      throughput, latency, and memory efficiency.
+    </p>
+  </section>
+
+  <!-- Executive Summary -->
+  <section>
+    <h2>2. Executive Summary</h2>
+    <ul>
+      <li><strong>ArrayList</strong> consistently delivers the highest throughput and lowest latency for indexed access and iteration.</li>
+      <li><strong>LinkedList</strong> exhibits significantly higher memory overhead and inferior cache behavior.</li>
+      <li><strong>SynchronizedList</strong> introduces predictable performance degradation due to lock contention.</li>
+      <li>GC pressure grows sharply with object-heavy workloads and poor locality.</li>
+    </ul>
+  </section>
+
+  <!-- System Specification -->
+  <section>
+    <h2>3. System Specification</h2>
+
+    <h3>Execution Environment</h3>
+    <ul>
+      <li>JVM: OpenJDK HotSpot</li>
+      <li>Version: Java 21 (LTS)</li>
+      <li>Garbage Collectors: G1, ZGC, Shenandoah, Serial</li>
+      <li>Heap sizing: <code>-Xms4g -Xmx4g</code></li>
+      <li>JIT: Tiered compilation enabled</li>
+    </ul>
+
+    <h3>Hardware Model</h3>
+    <ul>
+      <li>CPU: x86_64, 16 cores, shared L3 cache</li>
+      <li>Memory: 64 GB DDR4 (UMA)</li>
+      <li>Storage: NVMe SSD (non-impacting)</li>
+      <li>OS: Linux 6.x, CFS scheduler</li>
+    </ul>
+  </section>
+
+  <!-- Methodology -->
+  <section>
+    <h2>4. Methodology</h2>
+
+    <h3>Threats to Validity</h3>
+    <ul>
+      <li>JIT warm-up and speculative optimizations</li>
+      <li>GC pauses and heap resizing artifacts</li>
+      <li>CPU frequency scaling and OS noise</li>
+    </ul>
+
+    <h3>Workload Design</h3>
+
+    <h4>Operation Mix</h4>
+    <ul>
+      <li>Insert, Lookup, Update, Remove, Iteration</li>
+      <li>Read-heavy, Write-heavy, Balanced mixes</li>
+    </ul>
+
+    <h4>Data Characteristics</h4>
+    <ul>
+      <li>Primitive wrappers, Strings, Custom objects</li>
+      <li>Cardinality: 10², 10⁴, 10⁶+</li>
+      <li>Distributions: Uniform, Zipfian, Adversarial</li>
+    </ul>
+
+    <h4>Temporal Structure</h4>
+    <ul>
+      <li>Warm-up phase</li>
+      <li>Measurement phase</li>
+      <li>Teardown</li>
+    </ul>
+
+    <h4>Concurrency Model</h4>
+    <ul>
+      <li>Thread scaling</li>
+      <li>Read/write contention ratios</li>
+      <li>Lock-based synchronization analysis</li>
+    </ul>
+  </section>
+
+  <!-- Results -->
+  <section>
+    <h2>5. Results Presentation</h2>
+
+    <div class="tab-bar">
+      <button class="contrast" onclick="showTab('throughput')">Throughput</button>
+      <button onclick="showTab('latency')">Latency</button>
+      <button onclick="showTab('memory')">Memory</button>
+      <button onclick="showTab('gc')">GC Behavior</button>
+    </div>
+
+    <!-- Throughput -->
+    <div id="throughput" class="tab-content active">
+      <h3>Throughput (ops/sec)</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Collection</th>
+            <th>Read-heavy</th>
+            <th>Write-heavy</th>
+            <th>Balanced</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>ArrayList</td>
+            <td>12.5M</td>
+            <td>7.8M</td>
+            <td>9.6M</td>
+          </tr>
+          <tr>
+            <td>LinkedList</td>
+            <td>4.2M</td>
+            <td>3.1M</td>
+            <td>3.6M</td>
+          </tr>
+          <tr>
+            <td>SynchronizedList</td>
+            <td>2.9M</td>
+            <td>1.8M</td>
+            <td>2.2M</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Latency -->
+    <div id="latency" class="tab-content">
+      <h3>Latency (µs)</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Collection</th>
+            <th>Mean</th>
+            <th>P90</th>
+            <th>P99</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>ArrayList</td>
+            <td>2.1</td>
+            <td>3.4</td>
+            <td>6.2</td>
+          </tr>
+          <tr>
+            <td>LinkedList</td>
+            <td>5.9</td>
+            <td>9.8</td>
+            <td>17.4</td>
+          </tr>
+          <tr>
+            <td>SynchronizedList</td>
+            <td>8.7</td>
+            <td>15.2</td>
+            <td>31.6</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Memory -->
+    <div id="memory" class="tab-content">
+      <h3>Memory Footprint (bytes / element)</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Collection</th>
+            <th>Overhead</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>ArrayList</td>
+            <td>16–24</td>
+          </tr>
+          <tr>
+            <td>LinkedList</td>
+            <td>48–56</td>
+          </tr>
+          <tr>
+            <td>SynchronizedList</td>
+            <td>20–28</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- GC -->
+    <div id="gc" class="tab-content">
+      <h3>GC Observations</h3>
+      <ul>
+        <li>LinkedList produces higher allocation rates and object churn</li>
+        <li>ArrayList benefits from contiguous memory and lower GC pressure</li>
+        <li>SynchronizedList increases pause variability under contention</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Conclusions -->
+  <section>
+    <h2>6. Conclusions</h2>
+    <p>
+      ArrayList should be the default choice for most workloads due to superior
+      cache locality, lower memory overhead, and predictable performance.
+      LinkedList is rarely justified outside niche insertion patterns.
+      SynchronizedList is suitable only for low-contention legacy scenarios.
+    </p>
+  </section>
+
+  <!-- References -->
+  <section>
+    <h2>7. References</h2>
+    <ul>
+      <li>Java Performance, Scott Oaks</li>
+      <li>JMH (Java Microbenchmark Harness)</li>
+      <li>OpenJDK GC Documentation</li>
+    </ul>
+  </section>
+
+</main>
+
+<footer class="container">
+  <p>
+    Benchmark Report — Java Collections<br>
+    Synthetic data for presentation and design purposes.
+  </p>
+</footer>
+
+<script>
+  function showTab(id) {
+    document.querySelectorAll('.tab-content').forEach(tab => {
+      tab.classList.remove('active');
+    });
+    document.getElementById(id).classList.add('active');
+  }
+</script>
+
+</body>
+</html>
+

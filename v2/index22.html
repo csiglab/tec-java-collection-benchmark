@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Java Collections Benchmark Report</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Apache ECharts CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+</head>
+
+<body class="bg-slate-950 text-slate-200 antialiased">
+  <header class="border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-6 py-6">
+      <h1 class="text-3xl font-semibold tracking-tight">
+        Java Standard Library Collections Benchmark
+      </h1>
+      <p class="text-slate-400 mt-2">
+        ArrayList · LinkedList · synchronizedList(ArrayList)
+      </p>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-6 py-10 space-y-16">
+
+    <!-- Introduction -->
+    <section>
+      <h2 class="text-2xl font-semibold mb-4">Introduction & Summary</h2>
+      <p class="text-slate-300 leading-relaxed max-w-4xl">
+        This report presents a controlled, methodology-driven benchmark of
+        selected Java Standard Library collection implementations. The goal is
+        to characterize performance trade-offs across workloads, data sizes,
+        and concurrency assumptions, with particular attention to throughput,
+        latency, and memory behavior.
+      </p>
+    </section>
+
+    <!-- SUT -->
+    <section>
+      <h2 class="text-2xl font-semibold mb-6">System Under Test (SUT)</h2>
+
+      <div class="grid md:grid-cols-2 gap-8">
+        <div>
+          <h3 class="text-xl font-medium mb-2">Execution Environment</h3>
+          <ul class="list-disc list-inside text-slate-300 space-y-1">
+            <li>JVM: OpenJDK HotSpot</li>
+            <li>JVM Version & Vendor: OpenJDK 21 (Adoptium)</li>
+            <li>Garbage Collectors: G1, ZGC, Shenandoah, Serial</li>
+            <li>Heap Sizing: Fixed (<code>-Xms = -Xmx</code>)</li>
+            <li>JIT: Tiered compilation enabled</li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="text-xl font-medium mb-2">Hardware Model</h3>
+          <ul class="list-disc list-inside text-slate-300 space-y-1">
+            <li>CPU: x86-64, 8 cores, shared L3 cache</li>
+            <li>Memory: UMA, 32 GB DDR4</li>
+            <li>Storage: NVMe SSD (non-persistent workloads)</li>
+            <li>OS: Linux 6.x, CFS scheduler</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Methodology -->
+    <section>
+      <h2 class="text-2xl font-semibold mb-6">Methodology</h2>
+
+      <div class="space-y-6 max-w-5xl">
+        <p class="text-slate-300">
+          Benchmarks are structured into warm-up, measurement, and teardown
+          phases to mitigate JIT compilation artifacts. Each configuration is
+          executed across multiple forks to control for GC and OS noise.
+        </p>
+
+        <div>
+          <h3 class="text-xl font-medium mb-2">Workload Design</h3>
+          <ul class="list-disc list-inside text-slate-300 space-y-1">
+            <li>Primitive operations: add, get, set, remove, iteration</li>
+            <li>Composite workloads: read-heavy, write-heavy, balanced</li>
+            <li>Temporal structure: warm-up → measurement → cooldown</li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="text-xl font-medium mb-2">Data Characteristics</h3>
+          <ul class="list-disc list-inside text-slate-300 space-y-1">
+            <li>Types: Integer, String, custom objects</li>
+            <li>Cardinality: 10², 10⁴, 10⁶+</li>
+            <li>Distributions: uniform, skewed, adversarial</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Threats to Validity -->
+    <section>
+      <h2 class="text-2xl font-semibold mb-4">Threats to Validity</h2>
+      <ul class="list-disc list-inside text-slate-300 space-y-1 max-w-4xl">
+        <li>Residual JIT warm-up effects</li>
+        <li>GC pauses and heap resizing interactions</li>
+        <li>CPU frequency scaling and OS scheduler interference</li>
+      </ul>
+    </section>
+
+    <!-- Results -->
+    <section>
+      <h2 class="text-2xl font-semibold mb-6">Results Presentation (Synthetic)</h2>
+
+      <!-- Tabs -->
+      <div class="flex space-x-4 border-b border-slate-800 mb-6">
+        <button class="tab-btn text-sm px-4 py-2 border-b-2 border-blue-500" data-tab="throughput">
+          Throughput
+        </button>
+        <button class="tab-btn text-sm px-4 py-2 border-b-2 border-transparent" data-tab="latency">
+          Latency
+        </button>
+        <button class="tab-btn text-sm px-4 py-2 border-b-2 border-transparent" data-tab="memory">
+          Memory
+        </button>
+      </div>
+
+      <!-- Charts -->
+      <div id="throughput" class="tab-content h-96"></div>
+      <div id="latency" class="tab-content h-96 hidden"></div>
+      <div id="memory" class="tab-content h-96 hidden"></div>
+    </section>
+
+    <!-- Conclusions -->
+    <section>
+      <h2 class="text-2xl font-semibold mb-4">Conclusions</h2>
+
+      <div class="space-y-4 max-w-5xl">
+        <p class="text-slate-300">
+          ArrayList consistently demonstrates superior throughput and cache
+          locality for read-heavy and iteration-dominant workloads. LinkedList
+          exhibits higher latency variance and poorer spatial locality, making
+          it unsuitable for most high-performance scenarios.
+        </p>
+
+        <p class="text-slate-300">
+          synchronizedList introduces predictable scalability ceilings under
+          contention, trading correctness for reduced throughput and elevated
+          tail latency.
+        </p>
+
+        <h3 class="text-xl font-medium mt-4">Summary of Findings</h3>
+        <ul class="list-disc list-inside text-slate-300 space-y-1">
+          <li>Prefer ArrayList for single-threaded or read-dominant workloads</li>
+          <li>Avoid LinkedList unless structural semantics dominate</li>
+          <li>Use synchronized collections only when explaining contention costs</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- References -->
+    <section>
+      <h2 class="text-2xl font-semibold mb-4">References</h2>
+      <ul class="list-disc list-inside text-slate-400 space-y-1">
+        <li>Java Platform SE Performance Guide</li>
+        <li>OpenJDK HotSpot VM Internals</li>
+        <li>Gil Tene, “Understanding GC Latency”</li>
+        <li>JMH: Java Microbenchmark Harness</li>
+      </ul>
+    </section>
+
+  </main>
+
+  <!-- Scripts -->
+  <script>
+    // Tab logic
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-content").forEach(c => c.classList.add("hidden"));
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.replace("border-blue-500", "border-transparent"));
+        document.getElementById(btn.dataset.tab).classList.remove("hidden");
+        btn.classList.replace("border-transparent", "border-blue-500");
+      });
+    });
+
+    // Synthetic charts
+    const throughput = echarts.init(document.getElementById("throughput"));
+    const latency = echarts.init(document.getElementById("latency"));
+    const memory = echarts.init(document.getElementById("memory"));
+
+    throughput.setOption({
+      title: { text: "Throughput (ops/sec)", textStyle: { color: "#e5e7eb" } },
+      tooltip: {},
+      xAxis: { type: "category", data: ["ArrayList", "LinkedList", "SynchronizedList"] },
+      yAxis: { type: "value" },
+      series: [{ type: "bar", data: [120, 55, 40] }]
+    });
+
+    latency.setOption({
+      title: { text: "P99 Latency (µs)", textStyle: { color: "#e5e7eb" } },
+      tooltip: {},
+      xAxis: { type: "category", data: ["ArrayList", "LinkedList", "SynchronizedList"] },
+      yAxis: { type: "value" },
+      series: [{ type: "line", data: [8, 35, 50] }]
+    });
+
+    memory.setOption({
+      title: { text: "Memory Footprint (bytes/element)", textStyle: { color: "#e5e7eb" } },
+      tooltip: {},
+      xAxis: { type: "category", data: ["ArrayList", "LinkedList", "SynchronizedList"] },
+      yAxis: { type: "value" },
+      series: [{ type: "bar", data: [32, 72, 40] }]
+    });
+  </script>
+</body>
+</html>
+

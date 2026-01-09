@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Java Collections Benchmark Study</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Typography tuning -->
+  <style>
+    body {
+      font-feature-settings: "liga" 1, "kern" 1;
+    }
+  </style>
+</head>
+
+<body class="bg-slate-50 text-slate-800 leading-relaxed">
+
+  <!-- Header -->
+  <header class="bg-gradient-to-r from-slate-900 to-slate-800 text-white">
+    <div class="max-w-6xl mx-auto px-6 py-12">
+      <h1 class="text-4xl font-bold tracking-tight">
+        Java Collections Benchmarking Framework
+      </h1>
+      <p class="mt-4 text-slate-300 max-w-3xl">
+        A systematic, JVM-aware evaluation of Java collection performance across
+        execution environments, workloads, and scalability regimes.
+      </p>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl mx-auto px-6 py-12 space-y-20">
+
+    <!-- 1. System Model -->
+    <section>
+      <h2 class="text-3xl font-semibold border-b pb-2 mb-6">
+        1. System Model
+      </h2>
+
+      <div class="grid md:grid-cols-2 gap-8">
+
+        <div class="bg-white rounded-xl shadow p-6">
+          <h3 class="text-xl font-semibold mb-4">Execution Environment</h3>
+          <ul class="list-disc list-inside space-y-2">
+            <li>JVM implementation and vendor (e.g., OpenJDK HotSpot)</li>
+            <li>JVM version and build</li>
+            <li>Garbage Collector (G1, ZGC, Shenandoah, Serial)</li>
+            <li>Heap sizing strategy (<code>Xms</code>, <code>Xmx</code>)</li>
+            <li>Tiered JIT compilation enabled</li>
+          </ul>
+        </div>
+
+        <div class="bg-white rounded-xl shadow p-6">
+          <h3 class="text-xl font-semibold mb-4">Hardware Model</h3>
+          <ul class="list-disc list-inside space-y-2">
+            <li>CPU architecture, core count, cache hierarchy</li>
+            <li>Memory topology (UMA vs NUMA)</li>
+            <li>Storage medium (SSD/HDD where persistence applies)</li>
+            <li>Operating system scheduler and kernel version</li>
+          </ul>
+        </div>
+
+        <div class="bg-white rounded-xl shadow p-6">
+          <h3 class="text-xl font-semibold mb-4">Software Model</h3>
+          <ul class="list-disc list-inside space-y-2">
+            <li>Sequential collections: ArrayList, LinkedList</li>
+            <li>Maps: HashMap, LinkedHashMap, TreeMap</li>
+            <li>Sets: HashSet, TreeSet</li>
+            <li>Concurrent variants: ConcurrentHashMap, CopyOnWriteArrayList</li>
+            <li>Object model assumptions (compressed oops, reference size)</li>
+          </ul>
+        </div>
+
+        <div class="bg-red-50 border border-red-200 rounded-xl p-6">
+          <h3 class="text-xl font-semibold text-red-700 mb-4">
+            Threats to Validity
+          </h3>
+          <ul class="list-disc list-inside space-y-2 text-red-800">
+            <li>JIT warm-up and tiered compilation effects</li>
+            <li>GC pauses and heap resizing artifacts</li>
+            <li>CPU frequency scaling and OS noise</li>
+          </ul>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 2. Workload Design -->
+    <section>
+      <h2 class="text-3xl font-semibold border-b pb-2 mb-6">
+        2. Workload Design
+      </h2>
+
+      <div class="grid md:grid-cols-2 gap-8">
+
+        <div class="bg-white rounded-xl shadow p-6">
+          <h3 class="text-xl font-semibold mb-4">Operation Mix</h3>
+          <ul class="list-disc list-inside space-y-2">
+            <li>Insert, lookup, update, remove</li>
+            <li>Sequential iteration</li>
+            <li>Read-heavy, write-heavy, and balanced mixes</li>
+          </ul>
+        </div>
+
+        <div class="bg-white rounded-xl shadow p-6">
+          <h3 class="text-xl font-semibold mb-4">Data Characteristics</h3>
+          <ul class="list-disc list-inside space-y-2">
+            <li>Primitive wrappers and strings</li>
+            <li>Custom objects with controlled hash quality</li>
+            <li>Cardinality from 10² to 10⁶+</li>
+            <li>Uniform, skewed, and adversarial distributions</li>
+          </ul>
+        </div>
+
+        <div class="bg-white rounded-xl shadow p-6">
+          <h3 class="text-xl font-semibold mb-4">Temporal Structure</h3>
+          <ul class="list-disc list-inside space-y-2">
+            <li>Explicit warm-up phase</li>
+            <li>Measurement phase under steady-state</li>
+            <li>Teardown and resource cleanup</li>
+          </ul>
+        </div>
+
+        <div class="bg-white rounded-xl shadow p-6">
+          <h3 class="text-xl font-semibold mb-4">Concurrency Model</h3>
+          <ul class="list-disc list-inside space-y-2">
+            <li>Thread count scaling</li>
+            <li>Read/write contention ratios</li>
+            <li>Lock-based vs lock-free behavior</li>
+          </ul>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 3. Evaluation Criteria -->
+    <section>
+      <h2 class="text-3xl font-semibold border-b pb-2 mb-6">
+        3. Evaluation Criteria
+      </h2>
+
+      <div class="grid md:grid-cols-3 gap-8">
+
+        <div class="bg-white rounded-xl shadow p-6">
+          <h3 class="text-xl font-semibold mb-4">Performance</h3>
+          <ul class="list-disc list-inside space-y-2">
+            <li>Throughput (ops/sec)</li>
+            <li>Latency: mean, P50, P95, P99</li>
+            <li>Scalability vs size and threads</li>
+          </ul>
+        </div>
+
+        <div class="bg-white rounded-xl shadow p-6">
+          <h3 class="text-xl font-semibold mb-4">Memory</h3>
+          <ul class="list-disc list-inside space-y-2">
+            <li>Memory footprint per element</li>
+            <li>Allocation rate</li>
+            <li>GC pressure and pause times</li>
+          </ul>
+        </div>
+
+        <div class="bg-white rounded-xl shadow p-6">
+          <h3 class="text-xl font-semibold mb-4">Semantics & Behavior</h3>
+          <ul class="list-disc list-inside space-y-2">
+            <li>Algorithmic complexity trends</li>
+            <li>Collision and skew degradation</li>
+            <li>Ordering and iterator guarantees</li>
+          </ul>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 4. Data Collection -->
+    <section>
+      <h2 class="text-3xl font-semibold border-b pb-2 mb-6">
+        4. Data Collection
+      </h2>
+
+      <div class="bg-white rounded-xl shadow p-6 space-y-4">
+        <p>
+          Measurements are collected using <strong>JMH</strong> to ensure
+          statistical rigor, isolation from JVM optimizations, and reproducibility.
+        </p>
+        <ul class="list-disc list-inside space-y-2">
+          <li>Multiple JVM forks per benchmark</li>
+          <li>Multiple iterations per fork</li>
+          <li>GC logs and JFR traces captured</li>
+          <li>Confidence intervals reported instead of single values</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 5. Visualization -->
+    <section>
+      <h2 class="text-3xl font-semibold border-b pb-2 mb-6">
+        5. Visualization
+      </h2>
+
+      <div class="grid md:grid-cols-2 gap-8">
+
+        <div class="bg-slate-100 border-2 border-dashed rounded-xl p-6">
+          <h3 class="text-xl font-semibold mb-2">Performance Plots</h3>
+          <p class="text-slate-600">
+            Throughput vs size, latency percentiles, and thread scaling.
+            (Insert SVG / static charts here.)
+          </p>
+        </div>
+
+        <div class="bg-slate-100 border-2 border-dashed rounded-xl p-6">
+          <h3 class="text-xl font-semibold mb-2">Memory & GC Plots</h3>
+          <p class="text-slate-600">
+            Memory footprint trends, allocation rate timelines,
+            GC pause histograms.
+          </p>
+        </div>
+
+      </div>
+
+      <div class="mt-8 bg-white rounded-xl shadow p-6">
+        <h3 class="text-xl font-semibold mb-4">Interpretability Principles</h3>
+        <ul class="list-disc list-inside space-y-2">
+          <li>Separate algorithmic effects from JVM/runtime artifacts</li>
+          <li>Annotate regime changes (e.g., HashMap treeification)</li>
+          <li>Prefer comparative views over absolute numbers</li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-slate-900 text-slate-400">
+    <div class="max-w-6xl mx-auto px-6 py-6 text-sm">
+      Java Collections Benchmarking Framework · Reproducible · JVM-Aware
+    </div>
+  </footer>
+
+</body>
+</html>
+

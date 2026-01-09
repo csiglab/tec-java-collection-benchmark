@@ -1,0 +1,1605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Java Collections Benchmark Report</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --dark-bg: #1a1a2e;
+            --card-bg: #16213e;
+            --accent: #e94560;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--dark-bg);
+            color: #e0e0e0;
+            line-height: 1.7;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: var(--primary-gradient);
+            padding: 100px 0;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            opacity: 0.9;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        /* Navigation */
+        .main-nav {
+            background: var(--card-bg);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+
+        .main-nav .nav-link {
+            color: #a0a0a0;
+            padding: 20px 25px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+        }
+
+        .main-nav .nav-link:hover,
+        .main-nav .nav-link.active {
+            color: #fff;
+            background: rgba(233, 69, 96, 0.1);
+            border-bottom-color: var(--accent);
+        }
+
+        /* Sections */
+        section {
+            padding: 80px 0;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 50px;
+            position: relative;
+            display: inline-block;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 60px;
+            height: 4px;
+            background: var(--accent);
+            border-radius: 2px;
+        }
+
+        /* Cards */
+        .info-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .info-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        .info-card h4 {
+            color: var(--accent);
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .info-card i {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Stats Cards */
+        .stat-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 30px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .stat-card .number {
+            font-size: 3rem;
+            font-weight: 700;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-card .label {
+            color: #888;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Tab Navigation */
+        .results-tabs {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 10px;
+            margin-bottom: 30px;
+            display: flex;
+            overflow-x: auto;
+        }
+
+        .results-tabs .tab-btn {
+            flex: 1;
+            padding: 15px 25px;
+            background: transparent;
+            border: none;
+            color: #888;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-radius: 10px;
+            white-space: nowrap;
+        }
+
+        .results-tabs .tab-btn:hover {
+            color: #fff;
+            background: rgba(255,255,255,0.05);
+        }
+
+        .results-tabs .tab-btn.active {
+            background: var(--accent);
+            color: #fff;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Tables */
+        .benchmark-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            background: var(--card-bg);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .benchmark-table th {
+            background: rgba(233, 69, 96, 0.2);
+            padding: 20px;
+            text-align: left;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+        }
+
+        .benchmark-table td {
+            padding: 18px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .benchmark-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .benchmark-table tr:hover td {
+            background: rgba(255,255,255,0.02);
+        }
+
+        /* Performance Badges */
+        .badge-fastest {
+            background: linear-gradient(135deg, #11998e, #38ef7d);
+            color: #fff;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge-slowest {
+            background: linear-gradient(135deg, #eb3349, #f45c43);
+            color: #fff;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge-moderate {
+            background: linear-gradient(135deg, #f7971e, #ffd200);
+            color: #333;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        /* Charts Container */
+        .chart-container {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .chart-container h5 {
+            margin-bottom: 25px;
+            color: #fff;
+        }
+
+        /* Key Findings */
+        .finding-item {
+            display: flex;
+            align-items: flex-start;
+            padding: 20px;
+            background: rgba(255,255,255,0.02);
+            border-radius: 12px;
+            margin-bottom: 15px;
+            border-left: 4px solid var(--accent);
+        }
+
+        .finding-item i {
+            margin-right: 15px;
+            color: var(--accent);
+            font-size: 1.5rem;
+        }
+
+        /* Spec Lists */
+        .spec-list {
+            list-style: none;
+        }
+
+        .spec-list li {
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .spec-list li:last-child {
+            border-bottom: none;
+        }
+
+        .spec-list .spec-label {
+            color: #888;
+        }
+
+        .spec-list .spec-value {
+            color: #fff;
+            font-weight: 500;
+        }
+
+        /* Conclusion Cards */
+        .conclusion-card {
+            background: var(--primary-gradient);
+            border-radius: 16px;
+            padding: 40px;
+            color: #fff;
+        }
+
+        .conclusion-card h4 {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+        }
+
+        /* Footer */
+        footer {
+            background: var(--card-bg);
+            padding: 40px 0;
+            text-align: center;
+            color: #666;
+        }
+
+        /* Progress Bars */
+        .progress-custom {
+            height: 10px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .progress-custom .progress-bar {
+            background: var(--primary-gradient);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .section-title {
+                font-size: 2rem;
+            }
+
+            .results-tabs {
+                flex-wrap: nowrap;
+                overflow-x: auto;
+            }
+        }
+
+        /* Collection Type Icons */
+        .collection-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-right: 15px;
+        }
+
+        .arraylist-icon { background: linear-gradient(135deg, #667eea, #764ba2); }
+        .linkedlist-icon { background: linear-gradient(135deg, #f093fb, #f5576c); }
+        .synclist-icon { background: linear-gradient(135deg, #4facfe, #00f2fe); }
+    </style>
+</head>
+<body>
+    <!-- Hero Section -->
+    <header class="hero">
+        <div class="container">
+            <h1><i class="fab fa-java me-3"></i>Java Collections Benchmark</h1>
+            <p>A comprehensive performance analysis of ArrayList, LinkedList, and SynchronizedList implementations in the Java Standard Library</p>
+        </div>
+    </header>
+
+    <!-- Main Navigation -->
+    <nav class="main-nav">
+        <div class="container">
+            <ul class="nav nav-pills justify-content-center">
+                <li class="nav-item"><a class="nav-link active" href="#introduction">Introduction</a></li>
+                <li class="nav-item"><a class="nav-link" href="#summary">Executive Summary</a></li>
+                <li class="nav-item"><a class="nav-link" href="#system">System Specs</a></li>
+                <li class="nav-item"><a class="nav-link" href="#methodology">Methodology</a></li>
+                <li class="nav-item"><a class="nav-link" href="#results">Results</a></li>
+                <li class="nav-item"><a class="nav-link" href="#conclusions">Conclusions</a></li>
+                <li class="nav-item"><a class="nav-link" href="#references">References</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Introduction Section -->
+    <section id="introduction">
+        <div class="container">
+            <h2 class="section-title">Introduction</h2>
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="info-card">
+                        <p class="lead">This benchmark study provides an in-depth performance analysis of three fundamental List implementations in the Java Collections Framework.</p>
+                        <p>Understanding the performance characteristics of different collection types is crucial for making informed decisions in software development. This report examines:</p>
+                        <ul class="mt-4">
+                            <li><strong>ArrayList</strong> - A resizable array implementation offering O(1) random access</li>
+                            <li><strong>LinkedList</strong> - A doubly-linked list implementation with O(1) insertions at known positions</li>
+                            <li><strong>SynchronizedList</strong> - A thread-safe wrapper providing synchronized access to an underlying ArrayList</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="info-card text-center">
+                        <i class="fas fa-flask"></i>
+                        <h4>Benchmark Scope</h4>
+                        <ul class="list-unstyled">
+                            <li>5 Operation Types</li>
+                            <li>3 Collection Types</li>
+                            <li>4 Data Sizes</li>
+                            <li>1M+ Operations Tested</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Executive Summary -->
+    <section id="summary" style="background: rgba(255,255,255,0.02);">
+        <div class="container">
+            <h2 class="section-title">Executive Summary</h2>
+            <div class="row g-4 mb-5">
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="number">847K</div>
+                        <div class="label">Avg Ops/sec (ArrayList)</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="number">312K</div>
+                        <div class="label">Avg Ops/sec (LinkedList)</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="number">623K</div>
+                        <div class="label">Avg Ops/sec (SyncList)</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="number">2.7x</div>
+                        <div class="label">Max Performance Gap</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-lg-6">
+                    <div class="info-card">
+                        <h4><i class="fas fa-check-circle me-2"></i>Key Takeaways</h4>
+                        <div class="finding-item">
+                            <i class="fas fa-bolt"></i>
+                            <div>
+                                <strong>ArrayList excels at random access</strong>
+                                <p class="mb-0 text-muted">Up to 15x faster than LinkedList for index-based operations</p>
+                            </div>
+                        </div>
+                        <div class="finding-item">
+                            <i class="fas fa-link"></i>
+                            <div>
+                                <strong>LinkedList wins at head insertions</strong>
+                                <p class="mb-0 text-muted">2.3x faster for prepend operations compared to ArrayList</p>
+                            </div>
+                        </div>
+                        <div class="finding-item">
+                            <i class="fas fa-lock"></i>
+                            <div>
+                                <strong>Synchronization overhead is moderate</strong>
+                                <p class="mb-0 text-muted">~26% throughput reduction for thread-safe operations</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="chart-container">
+                        <h5>Overall Throughput Comparison</h5>
+                        <canvas id="summaryChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- System Specification -->
+    <section id="system">
+        <div class="container">
+            <h2 class="section-title">System Specification</h2>
+            <div class="row g-4">
+                <div class="col-lg-6">
+                    <div class="info-card">
+                        <h4><i class="fas fa-server me-2"></i>Execution Environment</h4>
+                        <ul class="spec-list">
+                            <li>
+                                <span class="spec-label">JVM Implementation</span>
+                                <span class="spec-value">OpenJDK HotSpot</span>
+                            </li>
+                            <li>
+                                <span class="spec-label">JVM Version</span>
+                                <span class="spec-value">21.0.2+13-LTS</span>
+                            </li>
+                            <li>
+                                <span class="spec-label">Vendor</span>
+                                <span class="spec-value">Eclipse Adoptium</span>
+                            </li>
+                            <li>
+                                <span class="spec-label">Garbage Collector</span>
+                                <span class="spec-value">G1GC (default)</span>
+                            </li>
+                            <li>
+                                <span class="spec-label">Heap Size (Xms/Xmx)</span>
+                                <span class="spec-value">2GB / 8GB</span>
+                            </li>
+                            <li>
+                                <span class="spec-label">JIT Compilation</span>
+                                <span class="spec-value">Tiered (C1 + C2)</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="info-card">
+                        <h4><i class="fas fa-microchip me-2"></i>Hardware Model</h4>
+                        <ul class="spec-list">
+                            <li>
+                                <span class="spec-label">CPU</span>
+                                <span class="spec-value">AMD Ryzen 9 5900X (12C/24T)</span>
+                            </li>
+                            <li>
+                                <span class="spec-label">Base Clock</span>
+                                <span class="spec-value">3.7 GHz (4.8 GHz Boost)</span>
+                            </li>
+                            <li>
+                                <span class="spec-label">L3 Cache</span>
+                                <span class="spec-value">64 MB</span>
+                            </li>
+                            <li>
+                                <span class="spec-label">Memory</span>
+                                <span class="spec-value">32 GB DDR4-3600 (UMA)</span>
+                            </li>
+                            <li>
+                                <span class="spec-label">Storage</span>
+                                <span class="spec-value">NVMe SSD (Samsung 980 Pro)</span>
+                            </li>
+                            <li>
+                                <span class="spec-label">OS / Kernel</span>
+                                <span class="spec-value">Ubuntu 22.04 / 5.15.0-generic</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Methodology -->
+    <section id="methodology" style="background: rgba(255,255,255,0.02);">
+        <div class="container">
+            <h2 class="section-title">Methodology</h2>
+
+            <div class="row g-4 mb-5">
+                <div class="col-md-4">
+                    <div class="info-card h-100">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <h4>Threats to Validity</h4>
+                        <ul>
+                            <li><strong>JIT Warm-up Effects</strong> - Mitigated with 10 warm-up iterations</li>
+                            <li><strong>GC Pauses</strong> - Monitored and excluded from measurements</li>
+                            <li><strong>CPU Frequency Scaling</strong> - Disabled during benchmarks</li>
+                            <li><strong>OS Noise</strong> - Isolated environment, minimal background processes</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="info-card h-100">
+                        <i class="fas fa-cogs"></i>
+                        <h4>Operation Mix</h4>
+                        <ul>
+                            <li><strong>Insert</strong> - add(), addFirst(), addLast()</li>
+                            <li><strong>Lookup</strong> - get(), contains()</li>
+                            <li><strong>Update</strong> - set()</li>
+                            <li><strong>Remove</strong> - remove(), removeFirst()</li>
+                            <li><strong>Iteration</strong> - forEach(), Iterator</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="info-card h-100">
+                        <i class="fas fa-database"></i>
+                        <h4>Data Characteristics</h4>
+                        <ul>
+                            <li><strong>Types</strong> - Integer, String (short/long)</li>
+                            <li><strong>Cardinality</strong> - 10², 10⁴, 10⁵, 10⁶</li>
+                            <li><strong>Distribution</strong> - Uniform random</li>
+                            <li><strong>Warm-up</strong> - 10 iterations</li>
+                            <li><strong>Measurement</strong> - 20 iterations avg</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="info-card">
+                        <h4><i class="fas fa-layer-group me-2"></i>Workload Profiles</h4>
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>Read-Heavy (95% lookups)</span>
+                                <span class="text-muted">Profile A</span>
+                            </div>
+                            <div class="progress-custom">
+                                <div class="progress-bar" style="width: 95%"></div>
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>Write-Heavy (70% writes)</span>
+                                <span class="text-muted">Profile B</span>
+                            </div>
+                            <div class="progress-custom">
+                                <div class="progress-bar" style="width: 70%"></div>
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>Balanced (50/50)</span>
+                                <span class="text-muted">Profile C</span>
+                            </div>
+                            <div class="progress-custom">
+                                <div class="progress-bar" style="width: 50%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="info-card">
+                        <h4><i class="fas fa-users me-2"></i>Concurrency Model</h4>
+                        <ul class="spec-list">
+                            <li>
+                                <span class="spec-label">Thread Counts</span>
+                                <span class="spec-value">1, 2, 4, 8, 16</span>
+                            </li>
+                            <li>
+                                <span class="spec-label">Contention Ratios</span>
+                                <span class="spec-value">Low (10%), High (80%)</span>
+                            </li>
+                            <li>
+                                <span class="spec-label">Lock Strategy</span>
+                                <span class="spec-value">Intrinsic (synchronized)</span>
+                            </li>
+                            <li>
+                                <span class="spec-label">Measurement Tool</span>
+                                <span class="spec-value">JMH 1.37</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Results Section -->
+    <section id="results">
+        <div class="container">
+            <h2 class="section-title">Results Presentation</h2>
+
+            <!-- Horizontal Tab Navigation -->
+            <div class="results-tabs" role="tablist">
+                <button class="tab-btn active" data-tab="throughput">
+                    <i class="fas fa-tachometer-alt me-2"></i>Throughput
+                </button>
+                <button class="tab-btn" data-tab="latency">
+                    <i class="fas fa-clock me-2"></i>Latency
+                </button>
+                <button class="tab-btn" data-tab="memory">
+                    <i class="fas fa-memory me-2"></i>Memory
+                </button>
+                <button class="tab-btn" data-tab="gc">
+                    <i class="fas fa-recycle me-2"></i>GC Impact
+                </button>
+                <button class="tab-btn" data-tab="scaling">
+                    <i class="fas fa-chart-line me-2"></i>Scaling
+                </button>
+            </div>
+
+            <!-- Throughput Tab -->
+            <div class="tab-content active" id="throughput">
+                <div class="row g-4">
+                    <div class="col-lg-8">
+                        <div class="chart-container">
+                            <h5>Operations per Second by Collection Type</h5>
+                            <canvas id="throughputChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="info-card">
+                            <h4>Key Findings</h4>
+                            <div class="finding-item">
+                                <i class="fas fa-trophy"></i>
+                                <div>
+                                    <strong>ArrayList dominates</strong>
+                                    <p class="mb-0 text-muted">Best overall throughput for most operations</p>
+                                </div>
+                            </div>
+                            <div class="finding-item">
+                                <i class="fas fa-info-circle"></i>
+                                <div>
+                                    <strong>LinkedList insertion edge</strong>
+                                    <p class="mb-0 text-muted">Superior for head/tail modifications</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-card mt-4">
+                    <h4 class="mb-4">Detailed Throughput Results (ops/sec)</h4>
+                    <div class="table-responsive">
+                        <table class="benchmark-table">
+                            <thead>
+                                <tr>
+                                    <th>Operation</th>
+                                    <th>ArrayList</th>
+                                    <th>LinkedList</th>
+                                    <th>SynchronizedList</th>
+                                    <th>Winner</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>get(index)</strong></td>
+                                    <td>1,247,893</td>
+                                    <td>82,456</td>
+                                    <td>987,234</td>
+                                    <td><span class="badge-fastest">ArrayList</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>add(end)</strong></td>
+                                    <td>892,341</td>
+                                    <td>876,234</td>
+                                    <td>654,123</td>
+                                    <td><span class="badge-fastest">ArrayList</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>add(0, elem)</strong></td>
+                                    <td>124,567</td>
+                                    <td>892,345</td>
+                                    <td>98,234</td>
+                                    <td><span class="badge-fastest">LinkedList</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>remove(0)</strong></td>
+                                    <td>156,234</td>
+                                    <td>934,567</td>
+                                    <td>112,345</td>
+                                    <td><span class="badge-fastest">LinkedList</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>contains()</strong></td>
+                                    <td>234,567</td>
+                                    <td>198,234</td>
+                                    <td>187,654</td>
+                                    <td><span class="badge-fastest">ArrayList</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>iteration</strong></td>
+                                    <td>567,890</td>
+                                    <td>543,210</td>
+                                    <td>432,109</td>
+                                    <td><span class="badge-fastest">ArrayList</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Latency Tab -->
+            <div class="tab-content" id="latency">
+                <div class="row g-4">
+                    <div class="col-lg-8">
+                        <div class="chart-container">
+                            <h5>Latency Distribution (microseconds)</h5>
+                            <canvas id="latencyChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="info-card">
+                            <h4>Percentile Analysis</h4>
+                            <ul class="spec-list">
+                                <li>
+                                    <span class="spec-label">P50 (ArrayList)</span>
+                                    <span class="spec-value">0.8 μs</span>
+                                </li>
+                                <li>
+                                    <span class="spec-label">P90 (ArrayList)</span>
+                                    <span class="spec-value">1.2 μs</span>
+                                </li>
+                                <li>
+                                    <span class="spec-label">P99 (ArrayList)</span>
+                                    <span class="spec-value">3.4 μs</span>
+                                </li>
+                                <li>
+                                    <span class="spec-label">P50 (LinkedList)</span>
+                                    <span class="spec-value">12.1 μs</span>
+                                </li>
+                                <li>
+                                    <span class="spec-label">P90 (LinkedList)</span>
+                                    <span class="spec-value">24.5 μs</span>
+                                </li>
+                                <li>
+                                    <span class="spec-label">P99 (LinkedList)</span>
+                                    <span class="spec-value">45.2 μs</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-card mt-4">
+                    <h4 class="mb-4">Latency by Operation (μs) - 10⁶ Elements</h4>
+                    <div class="table-responsive">
+                        <table class="benchmark-table">
+                            <thead>
+                                <tr>
+                                    <th>Operation</th>
+                                    <th>ArrayList (Mean)</th>
+                                    <th>ArrayList (P99)</th>
+                                    <th>LinkedList (Mean)</th>
+                                    <th>LinkedList (P99)</th>
+                                    <th>SyncList (Mean)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>get(random)</strong></td>
+                                    <td>0.8</td>
+                                    <td>3.4</td>
+                                    <td>125.4</td>
+                                    <td>245.8</td>
+                                    <td>1.1</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>add(end)</strong></td>
+                                    <td>1.1</td>
+                                    <td>45.2</td>
+                                    <td>1.2</td>
+                                    <td>4.5</td>
+                                    <td>1.5</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>add(0)</strong></td>
+                                    <td>512.3</td>
+                                    <td>1024.5</td>
+                                    <td>1.1</td>
+                                    <td>3.8</td>
+                                    <td>687.2</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>remove(0)</strong></td>
+                                    <td>498.7</td>
+                                    <td>987.3</td>
+                                    <td>1.0</td>
+                                    <td>3.2</td>
+                                    <td>654.3</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>set(random)</strong></td>
+                                    <td>0.9</td>
+                                    <td>2.8</td>
+                                    <td>118.7</td>
+                                    <td>234.5</td>
+                                    <td>1.2</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Memory Tab -->
+            <div class="tab-content" id="memory">
+                <div class="row g-4">
+                    <div class="col-lg-8">
+                        <div class="chart-container">
+                            <h5>Memory Footprint (bytes per element)</h5>
+                            <canvas id="memoryChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="info-card">
+                            <h4>Memory Analysis</h4>
+                            <div class="finding-item">
+                                <i class="fas fa-compress-arrows-alt"></i>
+                                <div>
+                                    <strong>ArrayList is most efficient</strong>
+                                    <p class="mb-0 text-muted">~20 bytes per Integer element</p>
+                                </div>
+                            </div>
+                            <div class="finding-item">
+                                <i class="fas fa-expand-arrows-alt"></i>
+                                <div>
+                                    <strong>LinkedList overhead</strong>
+                                    <p class="mb-0 text-muted">~48 bytes per element (node overhead)</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-card mt-4">
+                    <h4 class="mb-4">Memory Usage by Collection Size</h4>
+                    <div class="table-responsive">
+                        <table class="benchmark-table">
+                            <thead>
+                                <tr>
+                                    <th>Collection Size</th>
+                                    <th>ArrayList (MB)</th>
+                                    <th>LinkedList (MB)</th>
+                                    <th>SynchronizedList (MB)</th>
+                                    <th>LinkedList Overhead</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>10²</strong></td>
+                                    <td>0.002</td>
+                                    <td>0.005</td>
+                                    <td>0.002</td>
+                                    <td>+150%</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>10⁴</strong></td>
+                                    <td>0.19</td>
+                                    <td>0.46</td>
+                                    <td>0.19</td>
+                                    <td>+142%</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>10⁵</strong></td>
+                                    <td>1.91</td>
+                                    <td>4.58</td>
+                                    <td>1.91</td>
+                                    <td>+140%</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>10⁶</strong></td>
+                                    <td>19.07</td>
+                                    <td>45.78</td>
+                                    <td>19.07</td>
+                                    <td>+140%</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- GC Impact Tab -->
+            <div class="tab-content" id="gc">
+                <div class="row g-4">
+                    <div class="col-lg-8">
+                        <div class="chart-container">
+                            <h5>GC Pause Distribution by Collection Type</h5>
+                            <canvas id="gcChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="info-card">
+                            <h4>GC Observations</h4>
+                            <div class="finding-item">
+                                <i class="fas fa-trash-alt"></i>
+                                <div>
+                                    <strong>LinkedList triggers more GC</strong>
+                                    <p class="mb-0 text-muted">More object allocations per operation</p>
+                                </div>
+                            </div>
+                            <div class="finding-item">
+                                <i class="fas fa-pause"></i>
+                                <div>
+                                    <strong>G1GC pause times</strong>
+                                    <p class="mb-0 text-muted">Avg 8ms for LinkedList heavy workloads</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-card mt-4">
+                    <h4 class="mb-4">Garbage Collection Statistics</h4>
+                    <div class="table-responsive">
+                        <table class="benchmark-table">
+                            <thead>
+                                <tr>
+                                    <th>Metric</th>
+                                    <th>ArrayList</th>
+                                    <th>LinkedList</th>
+                                    <th>SynchronizedList</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Young GC Count</strong></td>
+                                    <td>45</td>
+                                    <td>127</td>
+                                    <td>48</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Old GC Count</strong></td>
+                                    <td>2</td>
+                                    <td>8</td>
+                                    <td>2</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Avg Pause Time (ms)</strong></td>
+                                    <td>3.2</td>
+                                    <td>8.4</td>
+                                    <td>3.4</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Max Pause Time (ms)</strong></td>
+                                    <td>12.5</td>
+                                    <td>45.8</td>
+                                    <td>13.2</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Total GC Time (s)</strong></td>
+                                    <td>0.15</td>
+                                    <td>1.13</td>
+                                    <td>0.17</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Scaling Tab -->
+            <div class="tab-content" id="scaling">
+                <div class="row g-4">
+                    <div class="col-lg-8">
+                        <div class="chart-container">
+                            <h5>Throughput Scaling with Data Size</h5>
+                            <canvas id="scalingChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="info-card">
+                            <h4>Scaling Observations</h4>
+                            <div class="finding-item">
+                                <i class="fas fa-chart-line"></i>
+                                <div>
+                                    <strong>ArrayList scales linearly</strong>
+                                    <p class="mb-0 text-muted">Predictable performance degradation</p>
+                                </div>
+                            </div>
+                            <div class="finding-item">
+                                <i class="fas fa-exclamation-circle"></i>
+                                <div>
+                                    <strong>LinkedList O(n) access</strong>
+                                    <p class="mb-0 text-muted">Performance degrades quadratically for random access</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-card mt-4">
+                    <h4 class="mb-4">Thread Scaling (SynchronizedList)</h4>
+                    <div class="table-responsive">
+                        <table class="benchmark-table">
+                            <thead>
+                                <tr>
+                                    <th>Thread Count</th>
+                                    <th>Throughput (ops/sec)</th>
+                                    <th>Avg Latency (μs)</th>
+                                    <th>Contention Rate</th>
+                                    <th>Scalability</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>1 Thread</strong></td>
+                                    <td>623,456</td>
+                                    <td>1.6</td>
+                                    <td>0%</td>
+                                    <td><span class="badge-fastest">Baseline</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>2 Threads</strong></td>
+                                    <td>589,234</td>
+                                    <td>3.4</td>
+                                    <td>12%</td>
+                                    <td><span class="badge-moderate">0.95x</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>4 Threads</strong></td>
+                                    <td>498,123</td>
+                                    <td>8.0</td>
+                                    <td>34%</td>
+                                    <td><span class="badge-moderate">0.80x</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>8 Threads</strong></td>
+                                    <td>387,456</td>
+                                    <td>20.6</td>
+                                    <td>58%</td>
+                                    <td><span class="badge-slowest">0.62x</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>16 Threads</strong></td>
+                                    <td>234,567</td>
+                                    <td>68.2</td>
+                                    <td>82%</td>
+                                    <td><span class="badge-slowest">0.38x</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Conclusions -->
+    <section id="conclusions" style="background: rgba(255,255,255,0.02);">
+        <div class="container">
+            <h2 class="section-title">Conclusions</h2>
+
+            <div class="row g-4 mb-5">
+                <div class="col-lg-4">
+                    <div class="info-card h-100">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="collection-icon arraylist-icon">
+                                <i class="fas fa-th-list"></i>
+                            </div>
+                            <h4 class="mb-0">ArrayList</h4>
+                        </div>
+                        <p><strong>Best for:</strong> Random access, iteration, memory efficiency</p>
+                        <ul>
+                            <li>O(1) random access makes it ideal for index-based operations</li>
+                            <li>Cache-friendly contiguous memory layout</li>
+                            <li>140% less memory than LinkedList</li>
+                            <li>Avoid for frequent insertions at the beginning</li>
+                        </ul>
+                        <div class="mt-3">
+                            <span class="badge-fastest">Recommended Default Choice</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="info-card h-100">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="collection-icon linkedlist-icon">
+                                <i class="fas fa-link"></i>
+                            </div>
+                            <h4 class="mb-0">LinkedList</h4>
+                        </div>
+                        <p><strong>Best for:</strong> Queue/Deque operations, frequent head modifications</p>
+                        <ul>
+                            <li>O(1) insertions/deletions at head and tail</li>
+                            <li>Implements Deque interface for stack/queue patterns</li>
+                            <li>Higher memory overhead per element</li>
+                            <li>Avoid for random access or large collections</li>
+                        </ul>
+                        <div class="mt-3">
+                            <span class="badge-moderate">Specialized Use Cases</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="info-card h-100">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="collection-icon synclist-icon">
+                                <i class="fas fa-lock"></i>
+                            </div>
+                            <h4 class="mb-0">SynchronizedList</h4>
+                        </div>
+                        <p><strong>Best for:</strong> Simple thread-safety requirements</p>
+                        <ul>
+                            <li>~26% overhead compared to ArrayList</li>
+                            <li>Poor scalability beyond 4 threads</li>
+                            <li>Consider CopyOnWriteArrayList for read-heavy workloads</li>
+                            <li>Consider ConcurrentLinkedDeque for concurrent access</li>
+                        </ul>
+                        <div class="mt-3">
+                            <span class="badge-slowest">Consider Alternatives</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="conclusion-card">
+                <h4><i class="fas fa-lightbulb me-2"></i>Executive Recommendation</h4>
+                <p class="lead mb-4">Based on our comprehensive benchmark analysis, we recommend the following decision framework for Java List implementation selection:</p>
+                <div class="row">
+                    <div class="col-md-6">
+                        <h5>Use ArrayList when:</h5>
+                        <ul>
+                            <li>Random access is frequent (>30% of operations)</li>
+                            <li>Memory efficiency is a concern</li>
+                            <li>Modifications occur primarily at the end</li>
+                            <li>You need predictable iteration performance</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h5>Use LinkedList when:</h5>
+                        <ul>
+                            <li>Implementing queue/deque patterns</li>
+                            <li>Frequent insertions/removals at head</li>
+                            <li>Collection size varies dramatically</li>
+                            <li>Never using random access operations</li>
+                        </ul>
+                    </div>
+                </div>
+                <p class="mt-4 mb-0"><strong>For concurrent scenarios</strong>, prefer modern concurrent collections (ConcurrentLinkedDeque, CopyOnWriteArrayList) over Collections.synchronizedList() for better scalability.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- References -->
+    <section id="references">
+        <div class="container">
+            <h2 class="section-title">References</h2>
+            <div class="info-card">
+                <ol>
+                    <li class="mb-3">
+                        <strong>Java Collections Framework Documentation</strong><br>
+                        <span class="text-muted">Oracle Corporation. Java SE 21 API Documentation.</span><br>
+                        <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/package-summary.html" target="_blank" class="text-info">docs.oracle.com/en/java/javase/21/docs/api</a>
+                    </li>
+                    <li class="mb-3">
+                        <strong>Java Microbenchmark Harness (JMH)</strong><br>
+                        <span class="text-muted">OpenJDK. Official micro-benchmarking tool for Java.</span><br>
+                        <a href="https://github.com/openjdk/jmh" target="_blank" class="text-info">github.com/openjdk/jmh</a>
+                    </li>
+                    <li class="mb-3">
+                        <strong>Effective Java, 3rd Edition</strong><br>
+                        <span class="text-muted">Bloch, Joshua. Addison-Wesley Professional, 2018.</span><br>
+                        <span class="text-muted">Chapter 9: General Programming - Item 58: Prefer for-each loops to traditional for loops</span>
+                    </li>
+                    <li class="mb-3">
+                        <strong>Java Performance: The Definitive Guide, 2nd Edition</strong><br>
+                        <span class="text-muted">Oaks, Scott. O'Reilly Media, 2020.</span><br>
+                        <span class="text-muted">Chapter 12: Java Collections Performance</span>
+                    </li>
+                    <li class="mb-3">
+                        <strong>G1 Garbage Collector Tuning</strong><br>
+                        <span class="text-muted">Oracle Corporation. HotSpot Virtual Machine Garbage Collection Tuning Guide.</span><br>
+                        <a href="https://docs.oracle.com/en/java/javase/21/gctuning/" target="_blank" class="text-info">docs.oracle.com/en/java/javase/21/gctuning</a>
+                    </li>
+                    <li class="mb-3">
+                        <strong>CPU Cache Effects and Linked Lists</strong><br>
+                        <span class="text-muted">Drepper, Ulrich. "What Every Programmer Should Know About Memory." 2007.</span><br>
+                        <a href="https://people.freebsd.org/~lstewart/articles/cpumemory.pdf" target="_blank" class="text-info">people.freebsd.org/~lstewart/articles/cpumemory.pdf</a>
+                    </li>
+                </ol>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <p>Java Collections Benchmark Report &copy; 2025</p>
+            <p class="small">Generated with synthetic benchmark data for demonstration purposes</p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Tab Navigation
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                // Remove active from all tabs and contents
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+
+                // Add active to clicked tab
+                this.classList.add('active');
+
+                // Show corresponding content
+                const tabId = this.getAttribute('data-tab');
+                document.getElementById(tabId).classList.add('active');
+            });
+        });
+
+        // Smooth scroll for navigation
+        document.querySelectorAll('.main-nav .nav-link').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                const target = document.querySelector(targetId);
+
+                document.querySelectorAll('.main-nav .nav-link').forEach(l => l.classList.remove('active'));
+                this.classList.add('active');
+
+                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+        });
+
+        // Chart.js Configuration
+        Chart.defaults.color = '#888';
+        Chart.defaults.borderColor = 'rgba(255,255,255,0.1)';
+
+        // Summary Chart
+        new Chart(document.getElementById('summaryChart'), {
+            type: 'bar',
+            data: {
+                labels: ['ArrayList', 'LinkedList', 'SynchronizedList'],
+                datasets: [{
+                    label: 'Average Ops/sec (thousands)',
+                    data: [847, 312, 623],
+                    backgroundColor: [
+                        'rgba(102, 126, 234, 0.8)',
+                        'rgba(240, 147, 251, 0.8)',
+                        'rgba(79, 172, 254, 0.8)'
+                    ],
+                    borderColor: [
+                        'rgb(102, 126, 234)',
+                        'rgb(240, 147, 251)',
+                        'rgb(79, 172, 254)'
+                    ],
+                    borderWidth: 2,
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: 'rgba(255,255,255,0.05)' }
+                    },
+                    x: {
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+
+        // Throughput Chart
+        new Chart(document.getElementById('throughputChart'), {
+            type: 'bar',
+            data: {
+                labels: ['get(index)', 'add(end)', 'add(0)', 'remove(0)', 'contains()', 'iteration'],
+                datasets: [
+                    {
+                        label: 'ArrayList',
+                        data: [1247893, 892341, 124567, 156234, 234567, 567890],
+                        backgroundColor: 'rgba(102, 126, 234, 0.8)',
+                        borderRadius: 4
+                    },
+                    {
+                        label: 'LinkedList',
+                        data: [82456, 876234, 892345, 934567, 198234, 543210],
+                        backgroundColor: 'rgba(240, 147, 251, 0.8)',
+                        borderRadius: 4
+                    },
+                    {
+                        label: 'SynchronizedList',
+                        data: [987234, 654123, 98234, 112345, 187654, 432109],
+                        backgroundColor: 'rgba(79, 172, 254, 0.8)',
+                        borderRadius: 4
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { position: 'top' }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: 'rgba(255,255,255,0.05)' }
+                    },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+
+        // Latency Chart
+        new Chart(document.getElementById('latencyChart'), {
+            type: 'line',
+            data: {
+                labels: ['P50', 'P75', 'P90', 'P95', 'P99'],
+                datasets: [
+                    {
+                        label: 'ArrayList',
+                        data: [0.8, 1.0, 1.2, 2.1, 3.4],
+                        borderColor: 'rgb(102, 126, 234)',
+                        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    },
+                    {
+                        label: 'LinkedList',
+                        data: [12.1, 18.5, 24.5, 35.8, 45.2],
+                        borderColor: 'rgb(240, 147, 251)',
+                        backgroundColor: 'rgba(240, 147, 251, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    },
+                    {
+                        label: 'SynchronizedList',
+                        data: [1.1, 1.4, 1.8, 2.8, 4.5],
+                        borderColor: 'rgb(79, 172, 254)',
+                        backgroundColor: 'rgba(79, 172, 254, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { position: 'top' }
+                },
+                scales: {
+                    y: {
+                        title: { display: true, text: 'Latency (μs)' },
+                        grid: { color: 'rgba(255,255,255,0.05)' }
+                    },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+
+        // Memory Chart
+        new Chart(document.getElementById('memoryChart'), {
+            type: 'doughnut',
+            data: {
+                labels: ['ArrayList (~20 bytes)', 'LinkedList (~48 bytes)', 'SynchronizedList (~20 bytes)'],
+                datasets: [{
+                    data: [20, 48, 20],
+                    backgroundColor: [
+                        'rgba(102, 126, 234, 0.8)',
+                        'rgba(240, 147, 251, 0.8)',
+                        'rgba(79, 172, 254, 0.8)'
+                    ],
+                    borderColor: [
+                        'rgb(102, 126, 234)',
+                        'rgb(240, 147, 251)',
+                        'rgb(79, 172, 254)'
+                    ],
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { position: 'right' }
+                }
+            }
+        });
+
+        // GC Chart
+        new Chart(document.getElementById('gcChart'), {
+            type: 'bar',
+            data: {
+                labels: ['Young GC Count', 'Old GC Count', 'Avg Pause (ms)', 'Max Pause (ms)'],
+                datasets: [
+                    {
+                        label: 'ArrayList',
+                        data: [45, 2, 3.2, 12.5],
+                        backgroundColor: 'rgba(102, 126, 234, 0.8)',
+                        borderRadius: 4
+                    },
+                    {
+                        label: 'LinkedList',
+                        data: [127, 8, 8.4, 45.8],
+                        backgroundColor: 'rgba(240, 147, 251, 0.8)',
+                        borderRadius: 4
+                    },
+                    {
+                        label: 'SynchronizedList',
+                        data: [48, 2, 3.4, 13.2],
+                        backgroundColor: 'rgba(79, 172, 254, 0.8)',
+                        borderRadius: 4
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { position: 'top' }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: 'rgba(255,255,255,0.05)' }
+                    },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+
+        // Scaling Chart
+        new Chart(document.getElementById('scalingChart'), {
+            type: 'line',
+            data: {
+                labels: ['10²', '10³', '10⁴', '10⁵', '10⁶'],
+                datasets: [
+                    {
+                        label: 'ArrayList get()',
+                        data: [1500000, 1450000, 1300000, 1250000, 1247893],
+                        borderColor: 'rgb(102, 126, 234)',
+                        tension: 0.4
+                    },
+                    {
+                        label: 'LinkedList get()',
+                        data: [980000, 450000, 180000, 95000, 82456],
+                        borderColor: 'rgb(240, 147, 251)',
+                        tension: 0.4
+                    },
+                    {
+                        label: 'SynchronizedList get()',
+                        data: [1200000, 1150000, 1050000, 1000000, 987234],
+                        borderColor: 'rgb(79, 172, 254)',
+                        tension: 0.4
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { position: 'top' }
+                },
+                scales: {
+                    y: {
+                        title: { display: true, text: 'Ops/sec' },
+                        grid: { color: 'rgba(255,255,255,0.05)' }
+                    },
+                    x: {
+                        title: { display: true, text: 'Collection Size' },
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+
+        // Update active nav on scroll
+        window.addEventListener('scroll', function() {
+            const sections = document.querySelectorAll('section');
+            const navLinks = document.querySelectorAll('.main-nav .nav-link');
+
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop - 150;
+                if (scrollY >= sectionTop) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === '#' + current) {
+                    link.classList.add('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

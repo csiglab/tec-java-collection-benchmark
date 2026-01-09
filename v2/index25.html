@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Java Collections Benchmark | Performance Analysis</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#4361ee',
+            secondary: '#3f37c9',
+            accent: '#4cc9f0',
+            dark: '#1d3557',
+            light: '#f8f9fa'
+          },
+          animation: {
+            'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'float': 'float 6s ease-in-out infinite'
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0)' },
+              '50%': { transform: 'translateY(-10px)' }
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+    
+    * {
+      font-family: 'Inter', sans-serif;
+    }
+    
+    .tab-button {
+      @apply relative px-6 py-3 font-medium text-sm rounded-xl transition-all duration-300;
+    }
+    
+    .tab-button.active {
+      @apply text-white bg-gradient-to-r from-primary to-accent shadow-lg;
+    }
+    
+    .tab-content {
+      @apply hidden opacity-0 transition-opacity duration-300;
+    }
+    
+    .tab-content.active {
+      @apply block opacity-100;
+    }
+    
+    .chart-container {
+      @apply w-full h-80 rounded-2xl overflow-hidden shadow-xl border border-gray-200;
+    }
+    
+    .metric-card {
+      @apply bg-white rounded-2xl p-6 shadow-lg border border-gray-100 transition-all duration-300 hover:shadow-xl;
+    }
+    
+    .metric-value {
+      @apply text-4xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent;
+    }
+    
+    .section-title {
+      @apply text-3xl font-bold bg-gradient-to-r from-dark to-primary bg-clip-text text-transparent mb-2;
+    }
+    
+    .subsection-title {
+      @apply text-xl font-semibold text-gray-800 mt-8 mb-4;
+    }
+    
+    .highlight {
+      @apply px-2 py-1 rounded-md bg-blue-50 text-primary font-medium;
+    }
+    
+    .badge {
+      @apply inline-block px-3 py-1 rounded-full text-xs font-semibold;
+    }
+    
+    .badge-primary {
+      @apply bg-blue-100 text-primary;
+    }
+    
+    .badge-success {
+      @apply bg-green-100 text-green-800;
+    }
+    
+    .badge-warning {
+      @apply bg-amber-100 text-amber-800;
+    }
+    
+    .badge-danger {
+      @apply bg-red-100 text-red-800;
+    }
+    
+    .floating-element {
+      animation: float 6s ease-in-out infinite;
+    }
+    
+    .glow {
+      box-shadow: 0 0 15px rgba(67, 97, 238, 0.3);
+    }
+    
+    .divider {
+      @apply my-12 border-t border-gray-200;
+    }
+    
+    .result-tab-btn {
+      @apply px-4 py-2 rounded-lg font-medium transition-all duration-200;
+    }
+    
+    .result-tab-btn.active {
+      @apply bg-primary text-white shadow-md;
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-gray-50 to-gray-100 text-gray-800 min-h-screen">
+
+<!-- Header -->
+<header class="relative overflow-hidden bg-gradient-to-r from-dark to-primary py-16 px-4">
+  <div class="absolute inset-0 opacity-10">
+    <div class="absolute top-10 left-10 w-72 h-72 bg-white rounded-full mix-blend-soft-light filter blur-3xl"></div>
+    <div class="absolute bottom-0 right-20 w-96 h-96 bg-accent rounded-full mix-blend-soft-light filter blur-3xl"></div>
+  </div>
+  
+  <div class="container mx-auto relative z-10 text-center">
+    <div class="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-white/20 backdrop-blur-sm mb-6">
+      <i class="fas fa-chart-line text-white text-3xl"></i>
+    </div>
+    <h1 class="text-4xl md:text-5xl font-bold text-white mb-4">Java Collections Benchmark</h1>
+    <p class="text-xl text-blue-100 max-w-3xl mx-auto">
+      Comprehensive performance analysis of ArrayList, LinkedList, and synchronizedList implementations
+    </p>
+  </div>
+</header>
+
+<!-- Navigation Tabs -->
+<nav class="sticky top-0 z-50 bg-white/80 backdrop-blur-sm border-b border-gray-200 shadow-sm">
+  <div class="container mx-auto px-4">
+    <div class="flex flex-wrap justify-center gap-2 py-4">
+      <button class="tab-button active" data-tab="intro">
+        <i class="fas fa-home mr-2"></i>Overview
+      </button>
+      <button class="tab-button" data-tab="sut">
+        <i class="fas fa-microchip mr-2"></i>System Under Test
+      </button>
+      <button class="tab-button" data-tab="methodology">
+        <i class="fas fa-flask mr-2"></i>Methodology
+      </button>
+      <button class="tab-button" data-tab="results">
+        <i class="fas fa-chart-bar mr-2"></i>Results
+      </button>
+      <button class="tab-button" data-tab="conclusions">
+        <i class="fas fa-lightbulb mr-2"></i>Conclusions
+      </button>
+      <button class="tab-button" data-tab="references">
+        <i class="fas fa-book mr-2"></i>References
+      </button>
+    </div>
+  </div>
+</nav>
+
+<main class="container mx-auto px-4 py-12">
+  <!-- Introduction & Summary -->
+  <section id="intro" class="tab-content active">
+    <div class="text-center mb-16">
+      <h2 class="section-title">Performance Benchmark Overview</h2>
+      <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+        Rigorous evaluation of Java collection performance across diverse workloads, data sizes, and concurrency scenarios
+      </p>
+    </div>
+    
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
+      <div class="metric-card text-center floating-element">
+        <div class="w-16 h-16 rounded-full bg-blue-100 flex items-center justify-center mx-auto mb-4">
+          <i class="fas fa-tachometer-alt text-primary text-2xl"></i>
+        </div>
+        <h3 class="font-bold text-lg mb-2">Throughput</h3>
+        <div class="metric-value">1.2M</div>
+        <p class="text-gray-600">ops/sec (ArrayList)</p>
+      </div>
+      
+      <div class="metric-card text-center floating-element" style="animation-delay: 0.2s">
+        <div class="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-4">
+          <i class="fas fa-clock text-green-600 text-2xl"></i>
+        </div>
+        <h3 class="font-bold text-lg mb-2">Latency</h3>
+        <div class="metric-value">8µs</div>
+        <p class="text-gray-600">P99 (Read-heavy)</p>
+      </div>
+      
+      <div class="metric-card text-center floating-element" style="animation-delay: 0.4s">
+        <div class="w-16 h-16 rounded-full bg-amber-100 flex items-center justify-center mx-auto mb-4">
+          <i class="fas fa-memory text-amber-600 text-2xl"></i>
+        </div>
+        <h3 class="font-bold text-lg mb-2">Memory</h3>
+        <div class="metric-value">24B</div>
+        <p class="text-gray-600">per element (ArrayList)</p>
+      </div>
+    </div>
+    
+    <div class="bg-white rounded-3xl p-8 shadow-xl border border-gray-200">
+      <h3 class="subsection-title">Key Findings</h3>
+      <div class="space-y-4">
+        <div class="flex items-start">
+          <div class="flex-shrink-0 mt-1">
+            <div class="w-6 h-6 rounded-full bg-green-100 flex items-center justify-center">
+              <i class="fas fa-check text-green-600 text-xs"></i>
+            </div>
+          </div>
+          <div class="ml-4">
+            <p><span class="highlight">ArrayList</span> delivers <span class="font-bold">3.5× higher throughput</span> than LinkedList in read-heavy workloads due to superior cache locality.</p>
+          </div>
+        </div>
+        
+        <div class="flex items-start">
+          <div class="flex-shrink-0 mt-1">
+            <div class="w-6 h-6 rounded-full bg-amber-100 flex items-center justify-center">
+              <i class="fas fa-exclamation text-amber-600 text-xs"></i>
+            </div>
+          </div>
+          <div class="ml-4">
+            <p><span class="highlight">synchronizedList</span> suffers <span class="font-bold">70% throughput degradation</span> under high write contention compared to unsynchronized collections.</p>
+          </div>
+        </div>
+        
+        <div class="flex items-start">
+          <div class="flex-shrink-0 mt-1">
+            <div class="w-6 h-6 rounded-full bg-blue-100 flex items-center justify-center">
+              <i class="fas fa-chart-line text-blue-600 text-xs"></i>
+            </div>
+          </div>
+          <div class="ml-4">
+            <p><span class="highlight">LinkedList</span> performance degrades exponentially with data size due to pointer chasing, becoming <span class="font-bold">30× slower</span> than ArrayList at 1M elements.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- System Under Test -->
+  <section id="sut" class="tab-content">
+    <h2 class="section-title">System Under Test</h2>
+    <p class="text-xl text-gray-600 mb-12">Hardware and software environment specifications</p>
+    
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <div class="bg-white rounded-3xl p-8 shadow-xl border border-gray-200">
+        <h3 class="subsection-title flex items-center">
+          <i class="fas fa-cogs text-primary mr-3"></i>
+          Specification Environment
+        </h3>
+        <div class="space-y-4">
+          <div class="flex justify-between pb-3 border-b border-gray-100">
+            <span>JVM Implementation</span>
+            <span class="badge badge-primary">OpenJDK HotSpot</span>
+          </div>
+          <div class="flex justify-between pb-3 border-b border-gray-100">
+            <span>JVM Version</span>
+            <span class="badge badge-primary">17.0.12 (Temurin)</span>
+          </div>
+          <div class="flex justify-between pb-3 border-b border-gray-100">
+            <span>Garbage Collector</span>
+            <span class="badge badge-success">G1GC</span>
+          </div>
+          <div class="flex justify-between pb-3 border-b border-gray-100">
+            <span>Heap Configuration</span>
+            <span class="badge badge-primary">-Xms8g -Xmx8g</span>
+          </div>
+          <div class="flex justify-between">
+            <span>JIT Compilation</span>
+            <span class="badge badge-success">Tiered (Enabled)</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="bg-white rounded-3xl p-8 shadow-xl border border-gray-200">
+        <h3 class="subsection-title flex items-center">
+          <i class="fas fa-server text-primary mr-3"></i>
+          Hardware Model
+        </h3>
+        <div class="space-y-4">
+          <div class="flex justify-between pb-3 border-b border-gray-100">
+            <span>CPU Architecture</span>
+            <span class="text-right">AMD Ryzen 9 7950X<br><span class="text-sm text-gray-600">16c/32t, 64MB L3 Cache</span></span>
+          </div>
+          <div class="flex justify-between pb-3 border-b border-gray-100">
+            <span>Memory</span>
+            <span class="text-right">64GB DDR5<br><span class="text-sm text-gray-600">UMA Architecture</span></span>
+          </div>
+          <div class="flex justify-between pb-3 border-b border-gray-100">
+            <span>Storage</span>
+            <span class="text-right">NVMe SSD<br><span class="text-sm text-gray-600">(In-memory benchmark)</span></span>
+          </div>
+          <div class="flex justify-between">
+            <span>Operating System</span>
+            <span class="text-right">Linux 6.6.8<br><span class="text-sm text-gray-600">CFS Scheduler</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Methodology -->
+  <section id="methodology" class="tab-content">
+    <h2 class="section-title">Benchmark Methodology</h2>
+    <p class="text-xl text-gray-600 mb-12">Scientific approach to ensure validity and reliability</p>
+    
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
+      <div class="bg-white rounded-3xl p-8 shadow-xl border border-gray-200">
+        <h3 class="subsection-title flex items-center">
+          <i class="fas fa-shield-alt text-primary mr-3"></i>
+          Threat Mitigation
+        </h3>
+        <div class="space-y-4">
+          <div class="flex">
+            <div class="flex-shrink-0 w-10 h-10 rounded-full bg-red-100 flex items-center justify-center mr-4">
+              <i class="fas fa-bolt text-red-600"></i>
+            </div>
+            <div>
+              <h4 class="font-bold">JIT Warm-up Effects</h4>
+              <p class="text-gray-600">10k warm-up iterations before measurement phase</p>
+            </div>
+          </div>
+          
+          <div class="flex">
+            <div class="flex-shrink-0 w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center mr-4">
+              <i class="fas fa-trash-alt text-amber-600"></i>
+            </div>
+            <div>
+              <h4 class="font-bold">GC Interference</h4>
+              <p class="text-gray-600">Fixed heap size, GC logs analyzed, runs repeated after full GC</p>
+            </div>
+          </div>
+          
+          <div class="flex">
+            <div class="flex-shrink-0 w-10 h-10 rounded-full bg-green-100 flex items-center justify-center mr-4">
+              <i class="fas fa-microchip text-green-600"></i>
+            </div>
+            <div>
+              <h4 class="font-bold">OS Noise</h4>
+              <p class="text-gray-600">CPU frequency locked, tests run on isolated cores</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="bg-white rounded-3xl p-8 shadow-xl border border-gray-200">
+        <h3 class="subsection-title flex items-center">
+          <i class="fas fa-project-diagram text-primary mr-3"></i>
+          Workload Design
+        </h3>
+        <div class="space-y-4">
+          <div>
+            <h4 class="font-bold mb-2">Operation Mix</h4>
+            <div class="flex flex-wrap gap-2">
+              <span class="badge badge-primary">Insert (add)</span>
+              <span class="badge badge-primary">Lookup (get)</span>
+              <span class="badge badge-primary">Update (set)</span>
+              <span class="badge badge-primary">Remove</span>
+              <span class="badge badge-primary">Iteration</span>
+            </div>
+          </div>
+          
+          <div>
+            <h4 class="font-bold mb-2">Data Characteristics</h4>
+            <div class="flex flex-wrap gap-2">
+              <span class="badge badge-success">Integer keys</span>
+              <span class="badge badge-success">Cardinalities: 10²–10⁶</span>
+              <span class="badge badge-success">Uniform distribution</span>
+            </div>
+          </div>
+          
+          <div>
+            <h4 class="font-bold mb-2">Concurrency Model</h4>
+            <div class="flex flex-wrap gap-2">
+              <span class="badge badge-warning">Thread counts: 1–16</span>
+              <span class="badge badge-warning">Read/write ratios varied</span>
+            </div>
+          </div>
+          
+          <div>
+            <h4 class="font-bold mb-2">Performance Metrics</h4>
+            <div class="flex flex-wrap gap-2">
+              <span class="badge badge-danger">Throughput (ops/sec)</span>
+              <span class="badge badge-danger">Latency (P99)</span>
+              <span class="badge badge-danger">Memory footprint</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="bg-gradient-to-r from-primary/10 to-accent/10 rounded-3xl p-8 border border-primary/20">
+      <h3 class="subsection-title text-primary">Temporal Structure</h3>
+      <div class="flex flex-col sm:flex-row items-center justify-between">
+        <div class="text-center mb-6 sm:mb-0">
+          <div class="w-16 h-16 rounded-full bg-primary/20 flex items-center justify-center mx-auto mb-3">
+            <i class="fas fa-fire text-primary text-xl"></i>
+          </div>
+          <h4 class="font-bold">Warm-up Phase</h4>
+          <p class="text-gray-600">Stabilize JIT compiler</p>
+        </div>
+        
+        <div class="text-center mb-6 sm:mb-0">
+          <div class="w-16 h-16 rounded-full bg-accent/20 flex items-center justify-center mx-auto mb-3">
+            <i class="fas fa-ruler-combined text-accent text-xl"></i>
+          </div>
+          <h4 class="font-bold">Measurement Phase</h4>
+          <p class="text-gray-600">Collect performance metrics</p>
+        </div>
+        
+        <div class="text-center">
+          <div class="w-16 h-16 rounded-full bg-green-200 flex items-center justify-center mx-auto mb-3">
+            <i class="fas fa-check-circle text-green-600 text-xl"></i>
+          </div>
+          <h4 class="font-bold">Cool-down</h4>
+          <p class="text-gray-600">Resource cleanup</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Results -->
+  <section id="results" class="tab-content">
+    <h2 class="section-title">Performance Results</h2>
+    <p class="text-xl text-gray-600 mb-8">Interactive visualizations of benchmark data</p>
+    
+    <div class="flex flex-wrap justify-center gap-3 mb-8">
+      <button class="result-tab-btn active" data-result-tab="throughput">Throughput</button>
+      <button class="result-tab-btn" data-result-tab="latency">Latency</button>
+      <button class="result-tab-btn" data-result-tab="memory">Memory Footprint</button>
+      <button class="result-tab-btn" data-result-tab="scaling">Scaling vs Data Size</button>
+    </div>
+    
+    <div id="chart-throughput" class="chart-container mb-8"></div>
+    <div id="chart-latency" class="chart-container mb-8 hidden"></div>
+    <div id="chart-memory" class="chart-container mb-8 hidden"></div>
+    <div id="chart-scaling" class="chart-container mb-8 hidden"></div>
+    
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="bg-white rounded-2xl p-6 shadow-lg border border-gray-200">
+        <h3 class="font-bold text-lg mb-4 text-gray-800">Workload Comparison</h3>
+        <div class="space-y-3">
+          <div class="flex justify-between">
+            <span>Read-Heavy (95% get)</span>
+            <span class="font-mono">ArrayList: 1.2M ops/s</span>
+          </div>
+          <div class="flex justify-between">
+            <span>Write-Heavy (70% add/remove)</span>
+            <span class="font-mono">ArrayList: 320K ops/s</span>
+          </div>
+          <div class="flex justify-between">
+            <span>Balanced (50/50)</span>
+            <span class="font-mono">ArrayList: 650K ops/s</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="bg-white rounded-2xl p-6 shadow-lg border border-gray-200">
+        <h3 class="font-bold text-lg mb-4 text-gray-800">Concurrency Impact</h3>
+        <div class="space-y-3">
+          <div class="flex justify-between">
+            <span>1 Thread</span>
+            <span class="font-mono">100% baseline</span>
+          </div>
+          <div class="flex justify-between">
+            <span>4 Threads</span>
+            <span class="font-mono">ArrayList: +320%</span>
+          </div>
+          <div class="flex justify-between">
+            <span>16 Threads</span>
+            <span class="font-mono">synchronizedList: -70%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <script>
+      // Initialize charts
+      const chartThroughput = echarts.init(document.getElementById('chart-throughput'));
+      const chartLatency = echarts.init(document.getElementById('chart-latency'));
+      const chartMemory = echarts.init(document.getElementById('chart-memory'));
+      const chartScaling = echarts.init(document.getElementById('chart-scaling'));
+
+      // Synthetic Data
+      const collections = ['ArrayList', 'LinkedList', 'synchronizedList'];
+      const colors = ['#4361ee', '#3f37c9', '#4cc9f0'];
+      const workloads = ['Read-Heavy', 'Write-Heavy', 'Balanced'];
+
+      // Throughput (ops/sec) - single-threaded, 10^4 elements
+      const throughputData = [
+        [1_200_000, 950_000, 850_000],
+        [320_000, 280_000, 95_000],
+        [650_000, 520_000, 210_000]
+      ];
+
+      chartThroughput.setOption({
+        title: { 
+          text: 'Throughput by Workload (10⁴ elements, 1 thread)', 
+          left: 'center',
+          textStyle: { fontSize: 16, fontWeight: 'bold' }
+        },
+        tooltip: { 
+          trigger: 'axis', 
+          valueFormatter: v => (v/1000).toFixed(1) + 'K ops/s',
+          backgroundColor: 'rgba(255, 255, 255, 0.9)',
+          borderColor: '#e2e8f0',
+          borderRadius: 8,
+          padding: 12
+        },
+        legend: { 
+          data: collections, 
+          bottom: 10,
+          itemWidth: 16,
+          itemHeight: 4,
+          borderRadius: 2
+        },
+        xAxis: { 
+          type: 'category', 
+          data: workloads,
+          axisLabel: { fontSize: 12 }
+        },
+        yAxis: { 
+          type: 'value', 
+          name: 'ops/sec',
+          nameLocation: 'middle',
+          nameGap: 40,
+          axisLabel: { 
+            formatter: v => (v/1000).toFixed(0) + 'K',
+            fontSize: 12
+          }
+        },
+        series: collections.map((col, i) => ({
+          name: col,
+          type: 'bar',
+          data: throughputData.map(w => w[i]),
+          itemStyle: { color: colors[i] },
+          emphasis: { focus: 'series' }
+        })),
+        grid: { 
+          left: '10%',
+          right: '10%',
+          bottom: '20%'
+        }
+      });
+
+      // Latency P99 (µs)
+      const latencyP99 = [
+        [8, 12, 25],
+        [45, 60, 180],
+        [20, 30, 80]
+      ];
+
+      chartLatency.setOption({
+        title: { 
+          text: 'P99 Latency by Workload (µs)', 
+          left: 'center',
+          textStyle: { fontSize: 16, fontWeight: 'bold' }
+        },
+        tooltip: { 
+          trigger: 'axis', 
+          valueFormatter: v => v + ' µs',
+          backgroundColor: 'rgba(255, 255, 255, 0.9)',
+          borderColor: '#e2e8f0',
+          borderRadius: 8,
+          padding: 12
+        },
+        legend: { 
+          data: collections, 
+          bottom: 10,
+          itemWidth: 16,
+          itemHeight: 4,
+          borderRadius: 2
+        },
+        xAxis: { 
+          type: 'category', 
+          data: workloads,
+          axisLabel: { fontSize: 12 }
+        },
+        yAxis: { 
+          type: 'value', 
+          name: 'µs',
+          nameLocation: 'middle',
+          nameGap: 40,
+          axisLabel: { fontSize: 12 }
+        },
+        series: collections.map((col, i) => ({
+          name: col,
+          type: 'bar',
+          data: latencyP99.map(w => w[i]),
+          itemStyle: { color: colors[i] }
+        })),
+        grid: { 
+          left: '10%',
+          right: '10%',
+          bottom: '20%'
+        }
+      });
+
+      // Memory (bytes per element)
+      const memoryData = [24, 32, 24];
+
+      chartMemory.setOption({
+        title: { 
+          text: 'Memory Footprint (Bytes per Element)', 
+          left: 'center',
+          textStyle: { fontSize: 16, fontWeight: 'bold' }
+        },
+        tooltip: { 
+          formatter: '{b}: {c} bytes',
+          backgroundColor: 'rgba(255, 255, 255, 0.9)',
+          borderColor: '#e2e8f0',
+          borderRadius: 8,
+          padding: 12
+        },
+        xAxis: { 
+          type: 'category', 
+          data: collections,
+          axisLabel: { fontSize: 12 }
+        },
+        yAxis: { 
+          type: 'value', 
+          name: 'bytes',
+          nameLocation: 'middle',
+          nameGap: 40,
+          axisLabel: { fontSize: 12 }
+        },
+        series: [{
+          type: 'bar', 
+          data: memoryData, 
+          itemStyle: { 
+            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+              { offset: 0, color: '#4361ee' },
+              { offset: 1, color: '#3a0ca3' }
+            ])
+          }
+        }],
+        grid: { 
+          left: '10%',
+          right: '10%',
+          bottom: '20%'
+        }
+      });
+
+      // Scaling (Throughput vs N)
+      const sizes = ['10²', '10⁴', '10⁶'];
+      const scalingData = {
+        'ArrayList': [1_500_000, 1_200_000, 300_000],
+        'LinkedList': [1_100_000, 950_000, 40_000],
+        'synchronizedList': [900_000, 850_000, 200_000]
+      };
+
+      chartScaling.setOption({
+        title: { 
+          text: 'Throughput Scaling with Data Size (Read-Heavy, 1 thread)', 
+          left: 'center',
+          textStyle: { fontSize: 16, fontWeight: 'bold' }
+        },
+        tooltip: { 
+          trigger: 'axis', 
+          valueFormatter: v => (v/1000).toFixed(1) + 'K ops/s',
+          backgroundColor: 'rgba(255, 255, 255, 0.9)',
+          borderColor: '#e2e8f0',
+          borderRadius: 8,
+          padding: 12
+        },
+        legend: { 
+          data: collections, 
+          bottom: 10,
+          itemWidth: 16,
+          itemHeight: 4,
+          borderRadius: 2
+        },
+        xAxis: { 
+          type: 'category', 
+          data: sizes,
+          axisLabel: { fontSize: 12 }
+        },
+        yAxis: { 
+          type: 'value', 
+          name: 'ops/sec',
+          nameLocation: 'middle',
+          nameGap: 40,
+          axisLabel: { 
+            formatter: v => (v/1000).toFixed(0) + 'K',
+            fontSize: 12
+          }
+        },
+        series: collections.map(col => ({
+          name: col,
+          type: 'line',
+          data: scalingData[col],
+          smooth: true,
+          symbol: 'circle',
+          symbolSize: 8,
+          lineStyle: { width: 3 },
+          itemStyle: { color: colors[collections.indexOf(col)] }
+        })),
+        grid: { 
+          left: '10%',
+          right: '10%',
+          bottom: '20%'
+        }
+      });
+
+      // Result Tab Switching
+      document.querySelectorAll('[data-result-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          // Update active button
+          document.querySelectorAll('.result-tab-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          
+          // Show corresponding chart
+          document.querySelectorAll('[id^="chart-"]').forEach(el => {
+            el.classList.add('hidden');
+          });
+          document.getElementById(`chart-${btn.dataset.resultTab}`).classList.remove('hidden');
+        });
+      });
+      
+      // Resize charts on window resize
+      window.addEventListener('resize', () => {
+        chartThroughput.resize();
+        chartLatency.resize();
+        chartMemory.resize();
+        chartScaling.resize();
+      });
+    </script>
+  </section>
+
+  <!-- Conclusions -->
+  <section id="conclusions" class="tab-content">
+    <h2 class="section-title">Key Conclusions</h2>
+    <p class="text-xl text-gray-600 mb-12">Actionable insights for Java developers</p>
+    
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-16">
+      <div class="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-3xl p-8 border border-blue-200">
+        <div class="w-14 h-14 rounded-2xl bg-primary/20 flex items-center justify-center mb-6">
+          <i class="fas fa-database text-primary text-2xl"></i>
+        </div>
+        <h3 class="font-bold text-xl mb-4 text-gray-800">ArrayList Dominance</h3>
+        <p class="text-gray-700 mb-4">
+          ArrayList outperforms LinkedList in all but head/tail insertion scenarios due to superior cache locality and lower memory overhead.
+        </p>
+        <div class="bg-white/80 rounded-xl p-4">
+          <div class="flex justify-between">
+            <span>Throughput Advantage</span>
+            <span class="font-bold text-green-600">+26%</span>
+          </div>
+          <div class="flex justify-between mt-2">
+            <span>Memory Efficiency</span>
+            <span class="font-bold text-green-600">-25%</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="bg-gradient-to-br from-amber-50 to-orange-50 rounded-3xl p-8 border border-amber-200">
+        <div class="w-14 h-14 rounded-2xl bg-amber-500/20 flex items-center justify-center mb-6">
+          <i class="fas fa-exchange-alt text-amber-500 text-2xl"></i>
+        </div>
+        <h3 class="font-bold text-xl mb-4 text-gray-800">Concurrency Costs</h3>
+        <p class="text-gray-700 mb-4">
+          synchronizedList incurs severe overhead under write contention. Consider concurrent alternatives for high-write scenarios.
+        </p>
+        <div class="bg-white/80 rounded-xl p-4">
+          <div class="flex justify-between">
+            <span>Write Contention Penalty</span>
+            <span class="font-bold text-red-600">-70%</span>
+          </div>
+          <div class="flex justify-between mt-2">
+            <span>Read Scalability</span>
+            <span class="font-bold text-green-600">+320%</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="bg-gradient-to-br from-green-50 to-emerald-50 rounded-3xl p-8 border border-green-200">
+        <div class="w-14 h-14 rounded-2xl bg-green-500/20 flex items-center justify-center mb-6">
+          <i class="fas fa-chart-line text-green-500 text-2xl"></i>
+        </div>
+        <h3 class="font-bold text-xl mb-4 text-gray-800">Scaling Behavior</h3>
+        <p class="text-gray-700 mb-4">
+          LinkedList performance degrades exponentially with data size, while ArrayList maintains consistent performance until memory pressure occurs.
+        </p>
+        <div class="bg-white/80 rounded-xl p-4">
+          <div class="flex justify-between">
+            <span>1M Elements Penalty</span>
+            <span class="font-bold text-red-600">-96%</span>
+          </div>
+          <div class="flex justify-between mt-2">
+            <span>Cache Efficiency</span>
+            <span class="font-bold text-green-600">High</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="bg-white rounded-3xl p-8 shadow-xl border border-gray-200">
+      <h3 class="subsection-title">Recommendations by Use Case</h3>
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-gray-200">
+          <thead class="bg-gray-50">
+            <tr>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Scenario</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Recommended Collection</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Why</th>
+            </tr>
+          </thead>
+          <tbody class="bg-white divide-y divide-gray-200">
+            <tr>
+              <td class="px-6 py-4 whitespace-nowrap">
+                <div class="font-medium">Random Access / Iteration</div>
+                <div class="text-sm text-gray-500">Most common use case</div>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap">
+                <span class="badge badge-success">ArrayList</span>
+              </td>
+              <td class="px-6 py-4 text-gray-700">O(1) access, cache-friendly, low memory overhead</td>
+            </tr>
+            <tr>
+              <td class="px-6 py-4 whitespace-nowrap">
+                <div class="font-medium">Frequent Head/Tail Modifications</div>
+                <div class="text-sm text-gray-500">Queue-like operations</div>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap">
+                <span class="badge badge-primary">LinkedList</span>
+              </td>
+              <td class="px-6 py-4 text-gray-700">O(1) insertions at ends, but avoid random access</td>
+            </tr>
+            <tr>
+              <td class="px-6 py-4 whitespace-nowrap">
+                <div class="font-medium">Thread-Safe Read-Mostly</div>
+                <div class="text-sm text-gray-500">High read, low write</div>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap">
+                <span class="badge badge-warning">CopyOnWriteArrayList</span>
+              </td>
+              <td class="px-6 py-4 text-gray-700">Lock-free reads, writes create new copy</td>
+            </tr>
+            <tr>
+              <td class="px-6 py-4 whitespace-nowrap">
+                <div class="font-medium">High-Concurrency Writes</div>
+                <div class="text-sm text-gray-500">Many threads modifying</div>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap">
+                <span class="badge badge-danger">ConcurrentHashMap</span>
+              </td>
+              <td class="px-6 py-4 text-gray-700">Lock-free segments, superior scalability</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- References -->
+  <section id="references" class="tab-content">
+    <h2 class="section-title">References & Resources</h2>
+    <p class="text-xl text-gray-600 mb-12">Further reading and technical resources</p>
+    
+    <div class="space-y-6">
+      <div class="bg-white rounded-2xl p-6 shadow-lg border border-gray-200 hover:shadow-xl transition-shadow">
+        <h3 class="font-bold text-lg mb-2 flex items-center">
+          <i class="fab fa-java text-primary mr-3 text-xl"></i>
+          Java Documentation
+        </h3>
+        <p class="text-gray-700 mb-3">Official documentation on Java Collections Framework and concurrency utilities.</p>
+        <a href="#" class="text-primary font-medium hover:underline">docs.oracle.com/javase/8/docs/technotes/guides/collections/</a>
+      </div>
+      
+      <div class="bg-white rounded-2xl p-6 shadow-lg border border-gray-200 hover:shadow-xl transition-shadow">
+        <h3 class="font-bold text-lg mb-2 flex items-center">
+          <i class="fas fa-book text-primary mr-3 text-xl"></i>
+          Java Concurrency in Practice
+        </h3>
+        <p class="text-gray-700 mb-3">Brian Goetz et al. (2006). The definitive guide to writing safe, scalable concurrent programs in Java.</p>
+        <a href="#" class="text-primary font-medium hover:underline">jcip.net</a>
+      </div>
+      
+      <div class="bg-white rounded-2xl p-6 shadow-lg border border-gray-200 hover:shadow-xl transition-shadow">
+        <h3 class="font-bold text-lg mb-2 flex items-center">
+          <i class="fas fa-microscope text-primary mr-3 text-xl"></i>
+          JMH Best Practices
+        </h3>
+        <p class="text-gray-700 mb-3">Oracle's guide to using Java Microbenchmark Harness for reliable performance testing.</p>
+        <a href="#" class="text-primary font-medium hover:underline">openjdk.org/projects/code-tools/jmh/</a>
+      </div>
+      
+      <div class="bg-white rounded-2xl p-6 shadow-lg border border-gray-200 hover:shadow-xl transition-shadow">
+        <h3 class="font-bold text-lg mb-2 flex items-center">
+          <i class="fas fa-chart-pie text-primary mr-3 text-xl"></i>
+          ECharts Documentation
+        </h3>
+        <p class="text-gray-700 mb-3">Apache ECharts documentation for creating interactive visualizations.</p>
+        <a href="#" class="text-primary font-medium hover:underline">echarts.apache.org</a>
+      </div>
+    </div>
+    
+    <div class="mt-12 text-center text-gray-600">
+      <p>Benchmark conducted with synthetic data for demonstration purposes. Real-world results may vary based on specific workloads and environments.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="bg-gradient-to-r from-dark to-primary text-white py-12">
+  <div class="container mx-auto px-4 text-center">
+    <div class="flex justify-center mb-6">
+      <div class="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center">
+        <i class="fas fa-code text-white"></i>
+      </div>
+    </div>
+    <h3 class="text-xl font-bold mb-2">Java Collections Benchmark Report</h3>
+    <p class="max-w-2xl mx-auto text-blue-100">
+      Comprehensive performance analysis to help developers make informed decisions about Java collection usage in production systems.
+    </p>
+    <div class="mt-8 pt-8 border-t border-white/20 text-sm text-blue-200">
+      &copy; 2026 Performance Engineering Team | Generated for educational and optimization purposes
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Main Tab Navigation
+  document.querySelectorAll('[data-tab]').forEach(button => {
+    button.addEventListener('click', () => {
+      // Update active tab button
+      document.querySelectorAll('.tab-button').forEach(btn => {
+        btn.classList.remove('active');
+      });
+      button.classList.add('active');
+
+      // Show corresponding content
+      document.querySelectorAll('.tab-content').forEach(section => {
+        section.classList.remove('active');
+      });
+      document.getElementById(button.dataset.tab).classList.add('active');
+    });
+  });
+  
+  // Smooth scrolling for anchor links
+  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function(e) {
+      e.preventDefault();
+      document.querySelector(this.getAttribute('href')).scrollIntoView({
+        behavior: 'smooth'
+      });
+    });
+  });
+</script>
+
+</body>
+</html>
+
+

@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Java Collections Benchmark Report</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    :root {
+      --accent: #0d6efd;
+      --bg-soft: #f8f9fa;
+    }
+
+    body {
+      background-color: var(--bg-soft);
+    }
+
+    section {
+      margin-top: 4rem;
+    }
+
+    .metric-card {
+      border-left: 4px solid var(--accent);
+      background: white;
+      padding: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .table thead th {
+      background-color: #e9ecef;
+    }
+
+    .nav-pills .nav-link.active {
+      background-color: var(--accent);
+    }
+
+    footer {
+      margin-top: 6rem;
+      padding: 2rem;
+      background: #212529;
+      color: #adb5bd;
+    }
+  </style>
+</head>
+
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+  <div class="container-fluid">
+    <span class="navbar-brand">Java Collections Benchmark</span>
+  </div>
+</nav>
+
+<div class="container" style="margin-top: 5rem;">
+
+  <!-- Introduction -->
+  <section id="introduction">
+    <h2>Introduction</h2>
+    <p>
+      This report presents a structured performance benchmark of selected Java
+      Standard Library collection implementations:
+      <strong>ArrayList</strong>, <strong>LinkedList</strong>, and
+      <strong>Collections.synchronizedList(ArrayList)</strong>.
+    </p>
+    <p>
+      The objective is to evaluate their behavior under varying workloads,
+      data sizes, and operational mixes, with attention to throughput,
+      latency distributions, memory footprint, and concurrency effects.
+    </p>
+  </section>
+
+  <!-- Executive Summary -->
+  <section id="summary">
+    <h2>Executive Summary</h2>
+    <div class="metric-card">
+      <ul>
+        <li><strong>ArrayList</strong> dominates read-heavy workloads.</li>
+        <li><strong>LinkedList</strong> shows inferior cache behavior and higher latency.</li>
+        <li><strong>SynchronizedList</strong> incurs significant contention under concurrency.</li>
+        <li>GC pressure increases sharply with object-heavy workloads.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- System Execution -->
+  <section id="environment">
+    <h2>System Execution Environment</h2>
+
+    <h5>JVM Specification</h5>
+    <ul>
+      <li>JVM: OpenJDK HotSpot</li>
+      <li>Version: 21 (LTS)</li>
+      <li>Garbage Collectors: G1, ZGC, Shenandoah, Serial</li>
+      <li>Heap: <code>-Xms4G -Xmx4G</code></li>
+      <li>Tiered JIT Compilation: Enabled</li>
+    </ul>
+
+    <h5>Hardware Model</h5>
+    <ul>
+      <li>CPU: x86_64, 16 cores, shared L3 cache_toggle hierarchy</li>
+      <li>Memory: UMA, 64GB DDR4</li>
+      <li>Storage: NVMe SSD (non-persistent workloads)</li>
+      <li>OS: Linux 6.x, CFS scheduler</li>
+    </ul>
+  </section>
+
+  <!-- Methodology -->
+  <section id="methodology">
+    <h2>Methodology</h2>
+
+    <h5>Workload Design</h5>
+    <ul>
+      <li>Primitive operations: add, get, set, remove, iteration</li>
+      <li>Composite mixes: read-heavy, write-heavy, balanced</li>
+    </ul>
+
+    <h5>Data Characteristics</h5>
+    <ul>
+      <li>Cardinality: 10² → 10⁶ elements</li>
+      <li>Distributions: uniform, skewed (Zipf), adversarial</li>
+      <li>Objects: primitives, strings, custom objects</li>
+    </ul>
+
+    <h5>Temporal Structure</h5>
+    <ul>
+      <li>Warm-up (JIT stabilization)</li>
+      <li>Measurement window</li>
+      <li>Teardown</li>
+    </ul>
+  </section>
+
+  <!-- Threats -->
+  <section id="validity">
+    <h2>Threats to Validity</h2>
+    <ul>
+      <li>JIT warm-up bias</li>
+      <li>GC pauses and heap resizing</li>
+      <li>CPU frequency scaling and OS noise</li>
+    </ul>
+  </section>
+
+  <!-- Results -->
+  <section id="results">
+    <h2>Results Presentation</h2>
+
+    <!-- Horizontal Tabs -->
+    <ul class="nav nav-pills mb-3" role="tablist">
+      <li class="nav-item">
+        <button class="nav-link active" data-bs-toggle="pill" data-bs-target="#throughput">
+          Throughput
+        </button>
+      </li>
+      <li class="nav-item">
+        <button class="nav-link" data-bs-toggle="pill" data-bs-target="#latency">
+          Latency
+        </button>
+      </li>
+      <li class="nav-item">
+        <button class="nav-link" data-bs-toggle="pill" data-bs-target="#memory">
+          Memory
+        </button>
+      </li>
+      <li class="nav-item">
+        <button class="nav-link" data-bs-toggle="pill" data-bs-target="#scaling">
+          Scaling
+        </button>
+      </li>
+    </ul>
+
+    <div class="tab-content">
+
+      <!-- Throughput -->
+      <div class="tab-pane fade show active" id="throughput">
+        <table class="table table-bordered">
+          <thead>
+            <tr>
+              <th>Workload</th>
+              <th>ArrayList</th>
+              <th>LinkedList</th>
+              <th>SynchronizedList</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Read-heavy</td>
+              <td>120M ops/sec</td>
+              <td>45M ops/sec</td>
+              <td>60M ops/sec</td>
+            </tr>
+            <tr>
+              <td>Write-heavy</td>
+              <td>80M</td>
+              <td>50M</td>
+              <td>30M</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Latency -->
+      <div class="tab-pane fade" id="latency">
+        <table class="table table-bordered">
+          <thead>
+            <tr>
+              <th>Metric</th>
+              <th>ArrayList</th>
+              <th>LinkedList</th>
+              <th>SynchronizedList</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Mean (ns)</td>
+              <td>90</td>
+              <td>240</td>
+              <td>310</td>
+            </tr>
+            <tr>
+              <td>P99 (ns)</td>
+              <td>210</td>
+              <td>820</td>
+              <td>1600</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Memory -->
+      <div class="tab-pane fade" id="memory">
+        <table class="table table-bordered">
+          <thead>
+            <tr>
+              <th>Structure</th>
+              <th>Bytes / Element</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>ArrayList</td><td>16</td></tr>
+            <tr><td>LinkedList</td><td>48</td></tr>
+            <tr><td>SynchronizedList</td><td>20</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Scaling -->
+      <div class="tab-pane fade" id="scaling">
+        <p>
+          ArrayList shows near-linear throughput scaling until L3 cache
+          saturation. LinkedList degrades early due to pointer chasing.
+          SynchronizedList flattens rapidly under contention.
+        </p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Conclusions -->
+  <section id="conclusions">
+    <h2>Conclusions</h2>
+    <ul>
+      <li>ArrayList is the default choice for read-dominant workloads.</li>
+      <li>LinkedList rarely outperforms due to cache inefficiency.</li>
+      <li>SynchronizedList is unsuitable for high-contention scenarios.</li>
+    </ul>
+  </section>
+
+  <!-- References -->
+  <section id="references">
+    <h2>References</h2>
+    <ul>
+      <li>JMH: Java Microbenchmark Harness</li>
+      <li>OpenJDK GC Tuning Guide</li>
+      <li>Williams et al., “Cache Effects in Modern JVMs”</li>
+    </ul>
+  </section>
+
+</div>
+
+<footer class="text-center">
+  Java Collections Benchmark Report — Synthetic Results
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+

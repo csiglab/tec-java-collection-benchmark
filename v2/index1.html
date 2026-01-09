@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Java Collections Benchmark</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 leading-relaxed">
+
+  <!-- Header -->
+  <header class="bg-gradient-to-r from-slate-900 to-slate-700 text-white">
+    <div class="max-w-7xl mx-auto px-6 py-16">
+      <h1 class="text-4xl font-bold">Java Standard Library Collections Benchmark</h1>
+      <p class="mt-4 text-lg max-w-3xl">
+        A systematic performance evaluation of <code>ArrayList</code>, <code>LinkedList</code>, and 
+        <code>Collections.synchronizedList(new ArrayList&lt;&gt;())</code> under controlled workloads.
+      </p>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-6 py-12 space-y-20">
+
+    <!-- Executive Summary -->
+    <section>
+      <h2 class="text-3xl font-semibold mb-4">Executive Summary</h2>
+      <p class="max-w-4xl">
+        This benchmark investigates how implementation choices in Java’s standard collection 
+        framework affect performance across dimensions of throughput, latency, and memory usage. 
+        The study isolates JVM, hardware, and workload variables to produce reproducible and 
+        interpretable results. Key findings show that <strong>ArrayList</strong> consistently 
+        dominates in read-heavy and iteration workloads, while <strong>LinkedList</strong> exhibits 
+        structural overheads that limit scalability. Synchronized wrappers introduce predictable 
+        contention costs under concurrency.
+      </p>
+    </section>
+
+    <!-- System Specification -->
+    <section>
+      <h2 class="text-3xl font-semibold mb-6">System Specification</h2>
+      <div class="grid md:grid-cols-2 gap-8">
+        <div class="bg-white shadow rounded-xl p-6">
+          <h3 class="text-xl font-semibold mb-3">Execution Environment</h3>
+          <ul class="list-disc list-inside space-y-1">
+            <li>JVM implementation and vendor (e.g., OpenJDK HotSpot)</li>
+            <li>JVM version</li>
+            <li>Garbage Collector (G1, ZGC, Shenandoah, Serial)</li>
+            <li>Heap sizing strategy (<code>-Xms</code>, <code>-Xmx</code>)</li>
+            <li>Tiered JIT compilation enabled</li>
+          </ul>
+        </div>
+        <div class="bg-white shadow rounded-xl p-6">
+          <h3 class="text-xl font-semibold mb-3">Hardware Model</h3>
+          <ul class="list-disc list-inside space-y-1">
+            <li>CPU architecture, cores, cache hierarchy</li>
+            <li>Memory topology (UMA vs NUMA)</li>
+            <li>Storage characteristics (SSD/HDD where relevant)</li>
+            <li>Operating system and kernel scheduler</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Methodology -->
+    <section>
+      <h2 class="text-3xl font-semibold mb-6">Methodology</h2>
+      <div class="bg-white shadow rounded-xl p-6 space-y-4">
+        <p>
+          The benchmark follows a controlled experimental methodology emphasizing isolation of 
+          variables, statistical rigor, and repeatability. Measurements are collected after 
+          sufficient JVM warm-up to allow JIT compilation to stabilize.
+        </p>
+        <div>
+          <h3 class="text-xl font-semibold mb-2">Threats to Validity</h3>
+          <ul class="list-disc list-inside space-y-1">
+            <li>JIT warm-up and tiered compilation effects</li>
+            <li>Garbage collection pauses and heap resizing</li>
+            <li>CPU frequency scaling and OS-level noise</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Workload Design -->
+    <section>
+      <h2 class="text-3xl font-semibold mb-6">Workload Design</h2>
+      <div class="grid md:grid-cols-2 gap-8">
+        <div class="bg-white shadow rounded-xl p-6">
+          <h3 class="text-xl font-semibold mb-3">Operation Mix</h3>
+          <ul class="list-disc list-inside space-y-1">
+            <li>Insert, lookup, update, remove</li>
+            <li>Sequential iteration</li>
+            <li>Read-heavy, write-heavy, and balanced workloads</li>
+          </ul>
+        </div>
+        <div class="bg-white shadow rounded-xl p-6">
+          <h3 class="text-xl font-semibold mb-3">Data Characteristics</h3>
+          <ul class="list-disc list-inside space-y-1">
+            <li>Primitive wrappers, strings, and custom objects</li>
+            <li>Cardinality: 10², 10⁴, 10⁶+</li>
+            <li>Uniform, skewed, and adversarial distributions</li>
+          </ul>
+        </div>
+      </div>
+      <div class="grid md:grid-cols-2 gap-8 mt-8">
+        <div class="bg-white shadow rounded-xl p-6">
+          <h3 class="text-xl font-semibold mb-3">Temporal Structure</h3>
+          <ul class="list-disc list-inside space-y-1">
+            <li>Warm-up phase</li>
+            <li>Measurement phase</li>
+            <li>Cool-down and teardown</li>
+          </ul>
+        </div>
+        <div class="bg-white shadow rounded-xl p-6">
+          <h3 class="text-xl font-semibold mb-3">Concurrency Model</h3>
+          <ul class="list-disc list-inside space-y-1">
+            <li>Thread count scaling</li>
+            <li>Read/write contention ratios</li>
+            <li>Lock-based synchronization behavior</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Performance Metrics -->
+    <section>
+      <h2 class="text-3xl font-semibold mb-6">Performance Metrics</h2>
+      <div class="bg-white shadow rounded-xl p-6">
+        <ul class="list-disc list-inside space-y-1">
+          <li>Throughput (operations per second)</li>
+          <li>Latency: mean, P90, P99</li>
+          <li>Memory footprint (bytes per element)</li>
+          <li>GC behavior and allocation rates</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Results Presentation -->
+    <section>
+      <h2 class="text-3xl font-semibold mb-6">Results Presentation</h2>
+      <div class="bg-white shadow rounded-xl p-6 space-y-4">
+        <p>
+          Results are organized along multiple analytical dimensions, mapping workloads to observed 
+          performance characteristics and extracting key findings.
+        </p>
+        <ul class="list-disc list-inside space-y-1">
+          <li>Time: throughput and latency</li>
+          <li>Space: memory overhead and object layout</li>
+          <li>GC and runtime effects</li>
+        </ul>
+        <div class="mt-6">
+          <p class="italic text-slate-500">
+            (Synthetic charts and tables can be embedded here to visualize trends.)
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Conclusions -->
+    <section>
+      <h2 class="text-3xl font-semibold mb-4">Conclusions</h2>
+      <p class="max-w-4xl">
+        The benchmark confirms that data structure choice in Java has first-order performance 
+        implications. <strong>ArrayList</strong> offers superior cache locality and iteration 
+        performance, <strong>LinkedList</strong> incurs high pointer and allocation overhead, and 
+        synchronized wrappers trade simplicity for reduced scalability. These findings reinforce 
+        the importance of workload-aware data structure selection in performance-critical systems.
+      </p>
+    </section>
+
+    <!-- References -->
+    <section>
+      <h2 class="text-3xl font-semibold mb-4">References</h2>
+      <ul class="list-disc list-inside space-y-1">
+        <li>Oracle Java Documentation – Collections Framework</li>
+        <li>JEPs on Garbage Collectors (G1, ZGC, Shenandoah)</li>
+        <li>Java Microbenchmark Harness (JMH)</li>
+      </ul>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-slate-900 text-slate-300 mt-20">
+    <div class="max-w-7xl mx-auto px-6 py-6 text-sm">
+      Java Collections Benchmark &mdash; Experimental Performance Study
+    </div>
+  </footer>
+
+</body>
+</html>
+

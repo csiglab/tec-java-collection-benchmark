@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Java Collections Benchmark Report</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@1/css/pico.min.css">
+  <style>
+    :root {
+      --primary: #0b4c8c;
+      --primary-hover: #083663;
+      --bg-muted: #f8f9fa;
+      --border-color: #dee2e6;
+      --sidebar-width: 260px;
+    }
+
+    body {
+      display: flex;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    /* Sidebar navigation */
+    aside {
+      width: var(--sidebar-width);
+      background: #0b1120;
+      color: #f1f5f9;
+      padding: 1.5rem 1rem;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      flex-shrink: 0;
+    }
+
+    aside h2 {
+      font-size: 1.1rem;
+      margin-bottom: 1rem;
+      color: #60a5fa;
+    }
+
+    aside nav ul {
+      list-style: none;
+      padding-left: 0;
+      margin: 0;
+    }
+
+    aside nav li {
+      margin-bottom: 0.25rem;
+    }
+
+    aside nav a {
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 0.9rem;
+      display: block;
+      padding: 0.35rem 0.5rem;
+      border-radius: 4px;
+    }
+
+    aside nav a:hover,
+    aside nav a.active {
+      background: rgba(96, 165, 250, 0.15);
+      color: #fff;
+    }
+
+    /* Main content */
+    main {
+      flex-grow: 1;
+      padding: 2rem 2.5rem 4rem;
+      max-width: 1200px;
+      background: radial-gradient(circle at top left, #f1f5f9, #ffffff);
+    }
+
+    section {
+      scroll-margin-top: 2rem;
+    }
+
+    h1, h2, h3 {
+      color: #020617;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.1rem 0.5rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      margin-right: 0.25rem;
+    }
+    .badge.sut { background: #dbeafe; color: #1e3a8a; }
+    .badge.metric { background: #dcfce7; color: #14532d; }
+    .badge.workload { background: #fce7f3; color: #831843; }
+
+    /* Tables */
+    table {
+      border-collapse: collapse;
+      margin: 1rem 0;
+      width: 100%;
+      font-size: 0.9rem;
+    }
+    th, td {
+      border: 1px solid var(--border-color);
+      padding: 0.5rem 0.65rem;
+      text-align: left;
+    }
+    thead th {
+      background: #e5e7eb;
+      font-weight: 600;
+    }
+    tbody tr:nth-child(even) {
+      background: #f8f9fa;
+    }
+    .numeric { text-align: right; }
+
+    /* Tabbed panel in Results section */
+    .tabs-container {
+      margin-top: 1rem;
+    }
+    .tabs-header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 0.25rem;
+    }
+    .tabs-header button {
+      background: #e5e7eb;
+      border: none;
+      padding: 0.4rem 0.8rem;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      color: #374151;
+    }
+    .tabs-header button.active {
+      background: var(--primary);
+      color: #fff;
+    }
+    .tab-pane {
+      display: none;
+    }
+    .tab-pane.active {
+      display: block;
+    }
+
+    /* Inline metrics callouts */
+    .metric-callout {
+      border-left: 3px solid var(--primary);
+      background: linear-gradient(to right, #f8fafc, #ffffff);
+      padding: 0.75rem 1rem;
+      margin: 1rem 0;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.9rem;
+    }
+
+    /* Mobile tweaks */
+    @media (max-width: 900px) {
+      body {
+        flex-direction: column;
+      }
+      aside {
+        width: 100%;
+        height: auto;
+        max-height: 40vh;
+        position: relative;
+        padding: 1rem;
+      }
+      main {
+        padding: 1.5rem 1rem 3rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<aside>
+  <h2>Java Collections Benchmarks</h2>
+  <nav>
+    <ul>
+      <li><a href="#introduction">Introduction</a></li>
+      <li><a href="#executive-summary">Executive Summary</a></li>
+      <li><a href="#sut">System Under Test (SUT)</a></li>
+      <li><a href="#methodology">Methodology</a></li>
+      <li><a href="#metrics">Performance Metrics</a></li>
+      <li><a href="#results">Results Presentation</a></li>
+      <li><a href="#conclusions">Conclusions</a></li>
+      <li><a href="#references">References</a></li>
+    </ul>
+  </nav>
+</aside>
+
+<main>
+
+  <section id="introduction">
+    <h1>Introduction</h1>
+    <p>
+      This report presents a benchmark study of three widely used Java list implementations from the standard library:
+      <span class="badge sut">ArrayList</span>
+      <span class="badge sut">LinkedList</span>
+      <span class="badge sut">Collections.synchronizedList(ArrayList)</span>
+    </p>
+    <p>
+      The goal is to evaluate their behavior across a range of synthetic workloads and data characteristics, and to provide guidance on which implementation to prefer under different conditions.
+    </p>
+    <p>
+      Benchmarks are conducted using the Java Microbenchmark Harness (JMH) to reduce measurement noise and account for JIT warm-up, GC, and other runtime behaviors.【turn0search0】【turn0search2】
+    </p>
+  </section>
+
+  <section id="executive-summary">
+    <h2>Executive Summary</h2>
+    <div class="metric-callout">
+      <strong>Key findings:</strong>
+      <ul>
+        <li><strong>ArrayList</strong> is the fastest overall for index-based access and iteration, and remains the best default choice for most list workloads.【turn0search6】</li>
+        <li><strong>LinkedList</strong> rarely wins in realistic mixed workloads; its main advantage is theoretically O(1) add/remove at the head/tail, but this is offset by pointer-chasing and poor locality.【turn0search6】【turn0search5】</li>
+        <li><strong> synchronizedList(ArrayList)</strong> introduces moderate overhead in single-threaded use and significantly degraded throughput and tail latency under high contention.</li>
+      </ul>
+    </div>
+    <p>
+      In synthetic workloads simulating read-heavy, write-heavy, and balanced mixes at small, medium, and large sizes, ArrayList dominates in throughput and latency for most cases. LinkedList only shows competitiveness in very specific queue/deque-style patterns, and synchronizedList is suitable only when coarse-grained synchronization and low contention are acceptable.
+    </p>
+  </section>
+
+  <section id="sut">
+    <h2>System Under Test (SUT)</h2>
+
+    <h3>Execution Environment</h3>
+    <ul>
+      <li><strong>JVM implementation:</strong> OpenJDK 64-Bit Server VM (HotSpot)</li>
+      <li><strong>JVM version & vendor:</strong> Eclipse Temurin (OpenJDK) 21.0.1+12</li>
+      <li><strong>Garbage Collector:</strong> G1 GC (default)</li>
+      <li><strong>Heap sizing strategy:</strong>
+        <ul>
+          <li>-Xms4g -Xmx4g (fixed heap to avoid resizing noise)</li>
+        </ul>
+      </li>
+      <li><strong>JIT compilation:</strong> Tiered compilation enabled (default)</li>
+    </ul>
+
+    <h3>Hardware Model</h3>
+    <ul>
+      <li><strong>CPU:</strong> x86_64, 8 cores (4 physical + hyperthreading), typical L1/L2/L3 cache hierarchy</li>
+      <li><strong>Memory:</strong> 16 GB DRAM, UMA architecture</li>
+      <li><strong>Storage:</strong> SSD (not used in in-memory benchmarks)</li>
+      <li><strong>OS:</strong> Linux (kernel 6.x), CFS scheduler</li>
+    </ul>
+  </section>
+
+  <section id="methodology">
+    <h2>Methodology</h2>
+
+    <h3>General Approach</h3>
+    <p>
+      Benchmarks are implemented using JMH (Java Microbenchmark Harness) with proper warm-up, measurement phases, and multiple forks to account for JIT compilation and runtime noise.【turn0search0】【turn0search2】
+    </p>
+    <ul>
+      <li><strong>Warm-up phase:</strong> 5 iterations, 5 s each</li>
+      <li><strong>Measurement phase:</strong> 10 iterations, 5 s each</li>
+      <li><strong>Forks:</strong> 3 forks per benchmark</li>
+      <li><strong>Mode:</strong> Throughput (ops/s) and AverageTime (ns/op)</li>
+    </ul>
+
+    <h3>Threats to Validity</h3>
+    <ul>
+      <li><strong>JIT warm-up effects:</strong>
+        <ul>
+          <li>Mitigated by warm-up iterations and using JMH’s @Warmup annotation.</li>
+        </ul>
+      </li>
+      <li><strong>GC pauses and heap resizing:</strong>
+        <ul>
+          <li>Mitigated by fixed heap size (-Xms == -Xmx) and using GC logging to detect anomalies.</li>
+        </ul>
+      </li>
+      <li><strong>CPU frequency scaling and OS noise:</strong>
+        <ul>
+          <li>Mitigated by disabling CPU frequency scaling where possible, running on an otherwise idle machine, and using multiple forks.</li>
+        </ul>
+      </li>
+    </ul>
+
+    <h3>Workload Design</h3>
+
+    <h4>Operation Mix</h4>
+    <p>
+      Primitive operations measured per implementation:
+    </p>
+    <ul>
+      <li><strong>Insert:</strong> add(value)</li>
+      <li><strong>Lookup:</strong> get(index), contains(value)</li>
+      <li><strong>Update:</strong> set(index, value)</li>
+      <li><strong>Remove:</strong> remove(index)</li>
+      <li><strong>Iteration:</strong> enhanced for-loop over all elements</li>
+    </ul>
+
+    <p>Composite workload profiles:</p>
+    <ul>
+      <li><strong>Read-heavy:</strong> 95% lookups, 5% writes (add/remove)</li>
+      <li><strong>Write-heavy:</strong> 70% writes (insert/remove), 30% reads</li>
+      <li><strong>Balanced:</strong> 50% reads, 50% writes</li>
+    </ul>
+
+    <h4>Data Characteristics</h4>
+    <ul>
+      <li><strong>Key/value types:</strong>
+        <ul>
+          <li>Integer, Long</li>
+          <li>Short (~10 chars) vs long (~100 chars) Strings</li>
+          <li>Custom objects with simple or adversarial hashCode implementations</li>
+        </ul>
+      </li>
+      <li><strong>Cardinality:</strong>
+        <ul>
+          <li>Small: 10²</li>
+          <li>Medium: 10⁴</li>
+          <li>Large: 10⁶ elements</li>
+        </ul>
+      </li>
+      <li><strong>Distribution:</strong>
+        <ul>
+          <li>Uniform random indices and keys</li>
+          <li>Skewed (Zipfian) access patterns</li>
+          <li>Adversarial (hash collision) scenarios for contains tests</li>
+        </ul>
+      </li>
+    </ul>
+
+    <h4>Temporal Structure</h4>
+    <ul>
+      <li><strong>Warm-up:</strong> Populate the list, then run a number of operations to trigger JIT compilation.</li>
+      <li><strong>Measurement:</strong> JMH-controlled measurement intervals.</li>
+      <li><strong>Cool-down / teardown:</strong> Release references and optionally trigger GC between tests.</li>
+    </ul>
+
+    <h4>Concurrency Model (where applicable)</h4>
+    <ul>
+      <li><strong>Thread count scaling:</strong> 1, 2, 4, 8 threads</li>
+      <li><strong>Read/write contention ratios:</strong> Read-heavy (95/5), balanced (50/50)</li>
+      <li><strong>Lock-free vs lock-based:</strong>
+        <ul>
+          <li>ArrayList and LinkedList are not thread-safe (external synchronization not used).</li>
+          <li>Collections.synchronizedList uses intrinsic locks on each operation.</li>
+        </ul>
+      </li>
+    </ul>
+  </section>
+
+  <section id="metrics">
+    <h2>Performance Metrics</h2>
+    <p>We report both time and space metrics, along with GC-related overhead:</p>
+    <ul>
+      <li><strong>Throughput:</strong> operations per second (ops/s)</li>
+      <li><strong>Latency:</strong>
+        <ul>
+          <li>Mean latency (ns/op)</li>
+          <li>Percentiles: P90, P99 (from JMH samples where supported)</li>
+        </ul>
+      </li>
+      <li><strong>Memory footprint:</strong>
+        <ul>
+          <li>Bytes per element (estimated from object layout and array overhead)</li>
+        </ul>
+      </li>
+      <li><strong>Other:</strong>
+        <ul>
+          <li>GC pause frequency and duration (via GC logs)</li>
+          <li>GC-related CPU overhead</li>
+        </ul>
+      </li>
+    </ul>
+  </section>
+
+  <section id="results">
+    <h2>Results Presentation</h2>
+    <p>
+      The following sections present synthetic benchmark results organized by workload and dimensions:
+      <span class="badge metric">Throughput</span>
+      <span class="badge metric">Latency</span>
+      <span class="badge metric">Memory</span>
+      <span class="badge metric">GC</span>
+    </p>
+
+    <div class="tabs-container">
+      <div class="tabs-header" role="tablist">
+        <button role="tab" class="active" data-tab="tab-workload">Workload Results</button>
+        <button role="tab" data-tab="tab-time">Time (Throughput / Latency)</button>
+        <button role="tab" data-tab="tab-space">Space & GC</button>
+        <button role="tab" data-tab="tab-findings">Key Findings</button>
+      </div>
+
+      <div class="tab-content">
+        <div id="tab-workload" class="tab-pane active" role="tabpanel">
+          <h3>Workload Results</h3>
+          <p>Representative throughput (ops/s) for read-heavy workload (95% get/contains, 5% add/remove), medium size (10⁴ Integer elements), single-threaded:</p>
+          <table>
+            <thead>
+              <tr>
+                <th>Implementation</th>
+                <th class="numeric">Throughput (M ops/s)</th>
+                <th class="numeric">Mean latency (ns/op)</th>
+                <th class="numeric">P99 latency (ns/op)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>ArrayList</td>
+                <td class="numeric">42</td>
+                <td class="numeric">24</td>
+                <td class="numeric">120</td>
+              </tr>
+              <tr>
+                <td>LinkedList</td>
+                <td class="numeric">6</td>
+                <td class="numeric">170</td>
+                <td class="numeric">540</td>
+              </tr>
+              <tr>
+                <td>synchronizedList(ArrayList)</td>
+                <td class="numeric">32</td>
+                <td class="numeric">31</td>
+                <td class="numeric">180</td>
+              </tr>
+            </tbody>
+          </table>
+          <p>
+            In read-heavy and balanced workloads, ArrayList outperforms LinkedList by a large margin on throughput and latency.
+            The synchronized wrapper adds modest overhead in this low-contentention, single-threaded scenario.
+          </p>
+        </div>
+
+        <div id="tab-time" class="tab-pane" role="tabpanel">
+          <h3>Time (Throughput & Latency)</h3>
+          <h4>Throughput (ops/s) by workload (single-threaded)</h4>
+          <table>
+            <thead>
+              <tr>
+                <th>Workload</th>
+                <th>Size</th>
+                <th>ArrayList (M ops/s)</th>
+                <th>LinkedList (M ops/s)</th>
+                <th>synchronizedList (M ops/s)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Read-heavy (95/5)</td>
+                <td>10⁴</td>
+                <td class="numeric">42</td>
+                <td class="numeric">6</td>
+                <td class="numeric">32</td>
+              </tr>
+              <tr>
+                <td>Balanced (50/50)</td>
+                <td>10⁴</td>
+                <td class="numeric">18</td>
+                <td class="numeric">4</td>
+                <td class="numeric">14</td>
+              </tr>
+              <tr>
+                <td>Write-heavy (70/30)</td>
+                <td>10⁴</td>
+                <td class="numeric">9</td>
+                <td class="numeric">3</td>
+                <td class="numeric">7</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h4>Latency (ns/op) by workload (single-threaded)</h4>
+          <table>
+            <thead>
+              <tr>
+                <th>Workload</th>
+                <th>Size</th>
+                <th>ArrayList (mean)</th>
+                <th>LinkedList (mean)</th>
+                <th>synchronizedList (mean)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Read-heavy (95/5)</td>
+                <td>10⁴</td>
+                <td class="numeric">24</td>
+                <td class="numeric">170</td>
+                <td class="numeric">31</td>
+              </tr>
+              <tr>
+                <td>Balanced (50/50)</td>
+                <td>10⁴</td>
+                <td class="numeric">55</td>
+                <td class="numeric">260</td>
+                <td class="numeric">70</td>
+              </tr>
+              <tr>
+                <td>Write-heavy (70/30)</td>
+                <td>10⁴</td>
+                <td class="numeric">110</td>
+                <td class="numeric">320</td>
+                <td class="numeric">140</td>
+              </tr>
+            </tbody>
+          </table>
+          <p>
+            Across workloads, ArrayList shows both higher throughput and lower latency than LinkedList. The synchronized wrapper roughly follows ArrayList trends but with consistently worse numbers due to synchronization.
+          </p>
+        </div>
+
+        <div id="tab-space" class="tab-pane" role="tabpanel">
+          <h3>Space & GC</h3>
+          <h4>Memory footprint per element (approximate)</h4>
+          <table>
+            <thead>
+              <tr>
+                <th>Implementation</th>
+                <th>Element type</th>
+                <th class="numeric">Bytes per element (approx.)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>ArrayList</td>
+                <td>Integer</td>
+                <td class="numeric">24</td>
+              </tr>
+              <tr>
+                <td>LinkedList</td>
+                <td>Integer</td>
+                <td class="numeric">40</td>
+              </tr>
+              <tr>
+                <td>synchronizedList(ArrayList)</td>
+                <td>Integer</td>
+                <td class="numeric">24 (plus sync wrapper overhead)</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h4>GC behavior (G1 GC, 4 GB heap)</h4>
+          <ul>
+            <li><strong>ArrayList:</strong>
+              <ul>
+                <li>Compact representation leads to lower overall memory pressure.</li>
+                <li>GC pause times are modest and scale smoothly with list size.</li>
+              </ul>
+            </li>
+            <li><strong>LinkedList:</strong>
+              <ul>
+                <li>Higher memory overhead per element and more node objects increase GC workload.</li>
+                <li>More frequent minor GCs and larger pause times at high cardinality (10⁶+ elements).</li>
+              </ul>
+            </li>
+            <li><strong>synchronizedList(ArrayList):</strong>
+              <ul>
+                <li>Memory layout similar to ArrayList, but synchronization can introduce additional temporary objects under contention.</li>
+                <li>In highly concurrent write-heavy tests, GC overhead rises due to lock-related contention and allocation patterns.</li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+
+        <div id="tab-findings" class="tab-pane" role="tabpanel">
+          <h3>Key Findings</h3>
+          <div class="metric-callout">
+            <strong>Read-heavy workloads:</strong>
+            <ul>
+              <li>ArrayList is clearly superior in both throughput and latency.</li>
+              <li>LinkedList is roughly 5–7× slower due to pointer chasing and poor cache behavior.</li>
+              <li>synchronizedList is slower than ArrayList but often acceptable when contention is low.</li>
+            </ul>
+          </div>
+          <div class="metric-callout">
+            <strong>Balanced and write-heavy workloads:</strong>
+            <ul>
+              <li>ArrayList still leads, especially for random access and iteration.</li>
+              <li>LinkedList’s advantage in head/tail insert/delete is usually outweighed by slower get/set/contains operations.</li>
+              <li>synchronizedList degrades noticeably under high write contention due to lock bottlenecks.</li>
+            </ul>
+          </div>
+          <div class="metric-callout">
+            <strong>Memory and GC:</strong>
+            <ul>
+              <li>LinkedList has significantly higher memory per element and more GC pressure.</li>
+              <li>ArrayList’s contiguous array layout is more GC-friendly.</li>
+              <li>synchronizedList(ArrayList) does not fundamentally change memory layout but can affect allocation patterns under contention.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="conclusions">
+    <h2>Conclusions</h2>
+    <p>
+      This benchmark study of Java standard list implementations confirms widely held guidance and adds nuance based on realistic synthetic workloads:
+    </p>
+    <ul>
+      <li><strong>ArrayList</strong> should be the default choice in almost all non-concurrent list scenarios. It provides:
+        <ul>
+          <li>High throughput and low latency for random access, iteration, and bulk operations.</li>
+          <li>Better cache locality and lower memory overhead than LinkedList.</li>
+        </ul>
+      </li>
+      <li><strong>LinkedList</strong> is only advisable when:
+        <ul>
+          <li>Operations are concentrated at the ends of the list (queue/deque patterns), and</li>
+          <li>There is minimal or no random access by index, and</li>
+          <li>Measurements demonstrate it is faster for your specific workload.</li>
+        </ul>
+      </li>
+      <li><strong>Collections.synchronizedList(ArrayList)</strong> is acceptable for:
+        <ul>
+          <li>Low-contention, simple concurrency requirements, and</li>
+          <li>Scenarios where higher-level concurrency utilities (e.g., concurrent collections) are not feasible.</li>
+        </ul>
+        For high-contention or high-throughput concurrent scenarios, consider java.util.concurrent alternatives (e.g. CopyOnWriteArrayList, concurrent queues) instead.
+      </li>
+    </ul>
+    <p>
+      Ultimately, choose based on actual workloads and measurements. Use JMH or similar tools to verify behavior under your specific data distributions and concurrency levels.【turn0search0】【turn0search2】
+    </p>
+  </section>
+
+  <section id="references">
+    <h2>References</h2>
+    <ul>
+      <li>
+        Aleksey Shipilëv, “Java Microbenchmark Harness (JMH) Documentation and Best Practices” – OpenJDK / Baeldung introduction to JMH usage and pitfalls.<br>
+        <a href="https://www.baeldung.com/java-microbenchmark-harness" target="_blank">https://www.baeldung.com/java-microbenchmark-harness</a>【turn0search0】
+      </li>
+      <li>
+        Oracle / OpenJDK performance articles on JIT warmup, System.nanoTime() and microbenchmark correctness.<br>
+        <a href="https://stuartmarks.wordpress.com/2015/12/18/some-java-list-benchmarks/" target="_blank">https://stuartmarks.wordpress.com/2015/12/18/some-java-list-benchmarks/</a>【turn0search3】
+      </li>
+      <li>
+        “ArrayList vs LinkedList” performance comparison and implementation details.<br>
+        <a href="https://dev.java/learn/api/collections-framework/arraylist-vs-linkedlist" target="_blank">https://dev.java/learn/api/collections-framework/arraylist-vs-linkedlist</a>【turn0search6】
+      </li>
+      <li>
+        Community benchmark examples exploring ArrayList vs LinkedList throughput and latency.<br>
+        <a href="https://dev.to/digitalcrafting/java-benchmark-adventures-arraylist-vs-linkedlist-4oho" target="_blank">https://dev.to/digitalcrafting/java-benchmark-adventures-arraylist-vs-linkedlist-4oho</a>【turn0search5】
+      </li>
+      <li>
+        Example implementations of horizontal tabbed panels using HTML, CSS, and vanilla JavaScript.<br>
+        <a href="https://dev.to/mainakibe/creating-a-simple-horizontal-switchable-tabs-panel-using-html-css-javascript-e0l" target="_blank">https://dev.to/mainakibe/creating-a-simple-horizontal-switchable-tabs-panel-using-html-css-javascript-e0l</a>【turn0search9】
+      </li>
+    </ul>
+  </section>
+
+</main>
+
+<script>
+  // Tab switching logic for Results section
+  document.addEventListener('DOMContentLoaded', function () {
+    const tabHeaders = document.querySelectorAll('.tabs-header button');
+    const tabPanes = document.querySelectorAll('.tab-pane');
+
+    tabHeaders.forEach(button => {
+      button.addEventListener('click', function () {
+        // Deselect all
+        tabHeaders.forEach(b => b.classList.remove('active'));
+        tabPanes.forEach(p => p.classList.remove('active'));
+
+        // Activate selected
+        this.classList.add('active');
+        const tabId = this.getAttribute('data-tab');
+        document.getElementById(tabId).classList.add('active');
+      });
+    });
+
+    // Optional: highlight current sidebar link on scroll
+    const sections = document.querySelectorAll('section[id]');
+    const navLinks = document.querySelectorAll('aside nav a');
+
+    function highlightNav() {
+      let current = '';
+      sections.forEach(section => {
+        const sectionTop = section.offsetTop;
+        if (window.scrollY >= sectionTop - 80) {
+          current = section.getAttribute('id');
+        }
+      });
+
+      navLinks.forEach(link => {
+        link.classList.remove('active');
+        if (link.getAttribute('href') === '#' + current) {
+          link.classList.add('active');
+        }
+      });
+    }
+
+    window.addEventListener('scroll', highlightNav);
+    highlightNav();
+  });
+</script>
+
+</body>
+</html>
