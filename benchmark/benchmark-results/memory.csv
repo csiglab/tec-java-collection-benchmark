@@ -1,0 +1,16 @@
+Collection,Elements,MemoryUsage,Units
+ArrayList,100,448,bytes
+LinkedList,100,2424,bytes
+SynchronizedList,100,472,bytes
+ArrayList,1000,4048,bytes
+LinkedList,1000,24024,bytes
+SynchronizedList,1000,4072,bytes
+ArrayList,10000,40048,bytes
+LinkedList,10000,240024,bytes
+SynchronizedList,10000,40072,bytes
+ArrayList,100000,400048,bytes
+LinkedList,100000,2400024,bytes
+SynchronizedList,100000,400072,bytes
+ArrayList,1000000,4000048,bytes
+LinkedList,1000000,24000024,bytes
+SynchronizedList,1000000,4000072,bytes

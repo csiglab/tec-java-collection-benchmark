@@ -1,0 +1,4 @@
+Collection,AllocationRate_GB_min,GCFrequency_s,AvgGCPause_ms,PauseCount_per_min
+ArrayList,0.8,52.5,4.2,1.14
+LinkedList,3.2,9.8,12.8,6.12
+SynchronizedList,0.9,48.3,4.5,1.24

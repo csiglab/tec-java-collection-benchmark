@@ -1,0 +1,37 @@
+collection,size_category,operation,throughput_ops_s,latency_us,memory_bytes
+ArrayList,small,Random Access (get),238412112.92,0.05,448
+ArrayList,small,Insert (add),99838438.55,0.1,448
+ArrayList,small,Remove,60930320.29,0.15,448
+ArrayList,small,Search (contains),49478831.4,0.2,448
+ArrayList,medium,Random Access (get),182703018.15,0.08,40048
+ArrayList,medium,Insert (add),69192275.91,0.15,40048
+ArrayList,medium,Remove,42614174.31,0.22,40048
+ArrayList,medium,Search (contains),35946629.73,0.3,40048
+ArrayList,large,Random Access (get),103940427.96,0.15,4000048
+ArrayList,large,Insert (add),40395348.15,0.3,4000048
+ArrayList,large,Remove,25142482.73,0.45,4000048
+ArrayList,large,Search (contains),19154170.23,0.6,4000048
+LinkedList,small,Random Access (get),513756.03,0.8,2424
+LinkedList,small,Insert (add),117345867.63,0.08,2424
+LinkedList,small,Remove,103992053.3,0.12,2424
+LinkedList,small,Search (contains),19747672.29,0.5,2424
+LinkedList,medium,Random Access (get),347595.83,1.2,240024
+LinkedList,medium,Insert (add),82591523.94,0.12,240024
+LinkedList,medium,Remove,68706032.3,0.18,240024
+LinkedList,medium,Search (contains),13919830.32,0.75,240024
+LinkedList,large,Random Access (get),191929.02,2.4,24000024
+LinkedList,large,Insert (add),49176735.87,0.24,24000024
+LinkedList,large,Remove,38683438.95,0.36,24000024
+LinkedList,large,Search (contains),8244312.58,1.5,24000024
+SynchronizedList,small,Random Access (get),144596843.93,0.07,472
+SynchronizedList,small,Insert (add),67150627.72,0.15,472
+SynchronizedList,small,Remove,42871634.4,0.2,472
+SynchronizedList,small,Search (contains),35169171.42,0.25,472
+SynchronizedList,medium,Random Access (get),102713082,0.11,40072
+SynchronizedList,medium,Insert (add),51290727.08,0.22,40072
+SynchronizedList,medium,Remove,32774178.4,0.3,40072
+SynchronizedList,medium,Search (contains),24117658.26,0.38,40072
+SynchronizedList,large,Random Access (get),57084334.91,0.21,4000072
+SynchronizedList,large,Insert (add),28866863.55,0.45,4000072
+SynchronizedList,large,Remove,18038689.75,0.6,4000072
+SynchronizedList,large,Search (contains),14469217.78,0.75,4000072

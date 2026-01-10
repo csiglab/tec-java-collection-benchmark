@@ -1,0 +1,37 @@
+Collection,Size,Operation,Mode,Score,Error,Units
+ArrayList,small,Random Access (get),thrpt,255689092,6860709.73,ops/s
+ArrayList,small,Insert (add),thrpt,98087194.55,2233522.41,ops/s
+ArrayList,small,Remove,thrpt,60993293.71,1770862.37,ops/s
+ArrayList,small,Search (contains),thrpt,49343914.57,1122943.18,ops/s
+ArrayList,medium,Random Access (get),thrpt,174363937.58,4852377.12,ops/s
+ArrayList,medium,Insert (add),thrpt,72935294.48,1777061.87,ops/s
+ArrayList,medium,Remove,thrpt,43049605.96,1027407.64,ops/s
+ArrayList,medium,Search (contains),thrpt,33870824.67,878727.71,ops/s
+ArrayList,large,Random Access (get),thrpt,97097675.69,2743947.18,ops/s
+ArrayList,large,Insert (add),thrpt,38688871.75,1001046.46,ops/s
+ArrayList,large,Remove,thrpt,24603072.98,632554.93,ops/s
+ArrayList,large,Search (contains),thrpt,20160049.77,554907.38,ops/s
+LinkedList,small,Random Access (get),thrpt,476570.91,11237.16,ops/s
+LinkedList,small,Insert (add),thrpt,123813563.17,2993425.1,ops/s
+LinkedList,small,Remove,thrpt,104740356.81,2842031.4,ops/s
+LinkedList,small,Search (contains),thrpt,19961149.03,457440.97,ops/s
+LinkedList,medium,Random Access (get),thrpt,365745.1,10315.81,ops/s
+LinkedList,medium,Insert (add),thrpt,85147814.2,2017255.17,ops/s
+LinkedList,medium,Remove,thrpt,69021784.13,1680446.52,ops/s
+LinkedList,medium,Search (contains),thrpt,13940243.93,344698.8,ops/s
+LinkedList,large,Random Access (get),thrpt,199380.45,5637.13,ops/s
+LinkedList,large,Insert (add),thrpt,46324951.46,1312787.16,ops/s
+LinkedList,large,Remove,thrpt,39841225.49,908607.83,ops/s
+LinkedList,large,Search (contains),thrpt,7756771.37,169041.26,ops/s
+SynchronizedList,small,Random Access (get),thrpt,155485301.94,3866283,ops/s
+SynchronizedList,small,Insert (add),thrpt,69446801.95,1828443.87,ops/s
+SynchronizedList,small,Remove,thrpt,45899363.9,1062721.03,ops/s
+SynchronizedList,small,Search (contains),thrpt,35250671.07,835797.74,ops/s
+SynchronizedList,medium,Random Access (get),thrpt,108904053.26,3055554.72,ops/s
+SynchronizedList,medium,Insert (add),thrpt,49569447.06,1176956.8,ops/s
+SynchronizedList,medium,Remove,thrpt,32121333.5,934285.79,ops/s
+SynchronizedList,medium,Search (contains),thrpt,23755560.33,667323.34,ops/s
+SynchronizedList,large,Random Access (get),thrpt,60767599.65,1496948.61,ops/s
+SynchronizedList,large,Insert (add),thrpt,27455621.64,697347.92,ops/s
+SynchronizedList,large,Remove,thrpt,18243199.83,387897.46,ops/s
+SynchronizedList,large,Search (contains),thrpt,13996257.65,283748.11,ops/s

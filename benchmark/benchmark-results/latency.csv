@@ -1,0 +1,145 @@
+Collection,Size,Operation,Percentile,Score,Error,Units
+ArrayList,small,Random Access (get),P50,0.05,0.01,us
+ArrayList,small,Random Access (get),P90,0.08,0.01,us
+ArrayList,small,Random Access (get),P99,0.15,0.02,us
+ArrayList,small,Random Access (get),P99.9,0.4,0.04,us
+ArrayList,small,Insert (add),P50,0.1,0.01,us
+ArrayList,small,Insert (add),P90,0.15,0.02,us
+ArrayList,small,Insert (add),P99,0.3,0.03,us
+ArrayList,small,Insert (add),P99.9,0.8,0.08,us
+ArrayList,small,Remove,P50,0.15,0.01,us
+ArrayList,small,Remove,P90,0.22,0.02,us
+ArrayList,small,Remove,P99,0.45,0.04,us
+ArrayList,small,Remove,P99.9,1.2,0.12,us
+ArrayList,small,Search (contains),P50,0.2,0.02,us
+ArrayList,small,Search (contains),P90,0.3,0.03,us
+ArrayList,small,Search (contains),P99,0.6,0.06,us
+ArrayList,small,Search (contains),P99.9,1.6,0.16,us
+ArrayList,medium,Random Access (get),P50,0.08,0.01,us
+ArrayList,medium,Random Access (get),P90,0.11,0.01,us
+ArrayList,medium,Random Access (get),P99,0.23,0.02,us
+ArrayList,medium,Random Access (get),P99.9,0.6,0.06,us
+ArrayList,medium,Insert (add),P50,0.15,0.02,us
+ArrayList,medium,Insert (add),P90,0.23,0.02,us
+ArrayList,medium,Insert (add),P99,0.45,0.05,us
+ArrayList,medium,Insert (add),P99.9,1.2,0.12,us
+ArrayList,medium,Remove,P50,0.22,0.02,us
+ArrayList,medium,Remove,P90,0.34,0.03,us
+ArrayList,medium,Remove,P99,0.67,0.07,us
+ArrayList,medium,Remove,P99.9,1.8,0.18,us
+ArrayList,medium,Search (contains),P50,0.3,0.03,us
+ArrayList,medium,Search (contains),P90,0.45,0.05,us
+ArrayList,medium,Search (contains),P99,0.9,0.09,us
+ArrayList,medium,Search (contains),P99.9,2.4,0.24,us
+ArrayList,large,Random Access (get),P50,0.15,0.02,us
+ArrayList,large,Random Access (get),P90,0.23,0.02,us
+ArrayList,large,Random Access (get),P99,0.45,0.05,us
+ArrayList,large,Random Access (get),P99.9,1.2,0.12,us
+ArrayList,large,Insert (add),P50,0.3,0.03,us
+ArrayList,large,Insert (add),P90,0.45,0.05,us
+ArrayList,large,Insert (add),P99,0.9,0.09,us
+ArrayList,large,Insert (add),P99.9,2.4,0.24,us
+ArrayList,large,Remove,P50,0.45,0.04,us
+ArrayList,large,Remove,P90,0.67,0.07,us
+ArrayList,large,Remove,P99,1.35,0.13,us
+ArrayList,large,Remove,P99.9,3.6,0.36,us
+ArrayList,large,Search (contains),P50,0.6,0.06,us
+ArrayList,large,Search (contains),P90,0.9,0.09,us
+ArrayList,large,Search (contains),P99,1.8,0.18,us
+ArrayList,large,Search (contains),P99.9,4.8,0.48,us
+LinkedList,small,Random Access (get),P50,0.8,0.08,us
+LinkedList,small,Random Access (get),P90,1.2,0.12,us
+LinkedList,small,Random Access (get),P99,2.4,0.24,us
+LinkedList,small,Random Access (get),P99.9,6.4,0.64,us
+LinkedList,small,Insert (add),P50,0.08,0.01,us
+LinkedList,small,Insert (add),P90,0.12,0.01,us
+LinkedList,small,Insert (add),P99,0.24,0.02,us
+LinkedList,small,Insert (add),P99.9,0.64,0.06,us
+LinkedList,small,Remove,P50,0.12,0.01,us
+LinkedList,small,Remove,P90,0.18,0.02,us
+LinkedList,small,Remove,P99,0.36,0.04,us
+LinkedList,small,Remove,P99.9,0.96,0.1,us
+LinkedList,small,Search (contains),P50,0.5,0.05,us
+LinkedList,small,Search (contains),P90,0.75,0.08,us
+LinkedList,small,Search (contains),P99,1.5,0.15,us
+LinkedList,small,Search (contains),P99.9,4,0.4,us
+LinkedList,medium,Random Access (get),P50,1.2,0.12,us
+LinkedList,medium,Random Access (get),P90,1.8,0.18,us
+LinkedList,medium,Random Access (get),P99,3.6,0.36,us
+LinkedList,medium,Random Access (get),P99.9,9.6,0.96,us
+LinkedList,medium,Insert (add),P50,0.12,0.01,us
+LinkedList,medium,Insert (add),P90,0.18,0.02,us
+LinkedList,medium,Insert (add),P99,0.36,0.04,us
+LinkedList,medium,Insert (add),P99.9,0.96,0.1,us
+LinkedList,medium,Remove,P50,0.18,0.02,us
+LinkedList,medium,Remove,P90,0.27,0.03,us
+LinkedList,medium,Remove,P99,0.54,0.05,us
+LinkedList,medium,Remove,P99.9,1.44,0.14,us
+LinkedList,medium,Search (contains),P50,0.75,0.08,us
+LinkedList,medium,Search (contains),P90,1.12,0.11,us
+LinkedList,medium,Search (contains),P99,2.25,0.23,us
+LinkedList,medium,Search (contains),P99.9,6,0.6,us
+LinkedList,large,Random Access (get),P50,2.4,0.24,us
+LinkedList,large,Random Access (get),P90,3.6,0.36,us
+LinkedList,large,Random Access (get),P99,7.2,0.72,us
+LinkedList,large,Random Access (get),P99.9,19.2,1.92,us
+LinkedList,large,Insert (add),P50,0.24,0.02,us
+LinkedList,large,Insert (add),P90,0.36,0.04,us
+LinkedList,large,Insert (add),P99,0.72,0.07,us
+LinkedList,large,Insert (add),P99.9,1.92,0.19,us
+LinkedList,large,Remove,P50,0.36,0.04,us
+LinkedList,large,Remove,P90,0.54,0.05,us
+LinkedList,large,Remove,P99,1.08,0.11,us
+LinkedList,large,Remove,P99.9,2.88,0.29,us
+LinkedList,large,Search (contains),P50,1.5,0.15,us
+LinkedList,large,Search (contains),P90,2.25,0.23,us
+LinkedList,large,Search (contains),P99,4.5,0.45,us
+LinkedList,large,Search (contains),P99.9,12,1.2,us
+SynchronizedList,small,Random Access (get),P50,0.07,0.01,us
+SynchronizedList,small,Random Access (get),P90,0.11,0.01,us
+SynchronizedList,small,Random Access (get),P99,0.21,0.02,us
+SynchronizedList,small,Random Access (get),P99.9,0.56,0.06,us
+SynchronizedList,small,Insert (add),P50,0.15,0.01,us
+SynchronizedList,small,Insert (add),P90,0.22,0.02,us
+SynchronizedList,small,Insert (add),P99,0.45,0.04,us
+SynchronizedList,small,Insert (add),P99.9,1.2,0.12,us
+SynchronizedList,small,Remove,P50,0.2,0.02,us
+SynchronizedList,small,Remove,P90,0.3,0.03,us
+SynchronizedList,small,Remove,P99,0.6,0.06,us
+SynchronizedList,small,Remove,P99.9,1.6,0.16,us
+SynchronizedList,small,Search (contains),P50,0.25,0.03,us
+SynchronizedList,small,Search (contains),P90,0.38,0.04,us
+SynchronizedList,small,Search (contains),P99,0.75,0.08,us
+SynchronizedList,small,Search (contains),P99.9,2,0.2,us
+SynchronizedList,medium,Random Access (get),P50,0.11,0.01,us
+SynchronizedList,medium,Random Access (get),P90,0.16,0.02,us
+SynchronizedList,medium,Random Access (get),P99,0.32,0.03,us
+SynchronizedList,medium,Random Access (get),P99.9,0.84,0.08,us
+SynchronizedList,medium,Insert (add),P50,0.22,0.02,us
+SynchronizedList,medium,Insert (add),P90,0.34,0.03,us
+SynchronizedList,medium,Insert (add),P99,0.67,0.07,us
+SynchronizedList,medium,Insert (add),P99.9,1.8,0.18,us
+SynchronizedList,medium,Remove,P50,0.3,0.03,us
+SynchronizedList,medium,Remove,P90,0.45,0.05,us
+SynchronizedList,medium,Remove,P99,0.9,0.09,us
+SynchronizedList,medium,Remove,P99.9,2.4,0.24,us
+SynchronizedList,medium,Search (contains),P50,0.38,0.04,us
+SynchronizedList,medium,Search (contains),P90,0.56,0.06,us
+SynchronizedList,medium,Search (contains),P99,1.12,0.11,us
+SynchronizedList,medium,Search (contains),P99.9,3,0.3,us
+SynchronizedList,large,Random Access (get),P50,0.21,0.02,us
+SynchronizedList,large,Random Access (get),P90,0.32,0.03,us
+SynchronizedList,large,Random Access (get),P99,0.63,0.06,us
+SynchronizedList,large,Random Access (get),P99.9,1.68,0.17,us
+SynchronizedList,large,Insert (add),P50,0.45,0.04,us
+SynchronizedList,large,Insert (add),P90,0.67,0.07,us
+SynchronizedList,large,Insert (add),P99,1.35,0.13,us
+SynchronizedList,large,Insert (add),P99.9,3.6,0.36,us
+SynchronizedList,large,Remove,P50,0.6,0.06,us
+SynchronizedList,large,Remove,P90,0.9,0.09,us
+SynchronizedList,large,Remove,P99,1.8,0.18,us
+SynchronizedList,large,Remove,P99.9,4.8,0.48,us
+SynchronizedList,large,Search (contains),P50,0.75,0.08,us
+SynchronizedList,large,Search (contains),P90,1.12,0.11,us
+SynchronizedList,large,Search (contains),P99,2.25,0.23,us
+SynchronizedList,large,Search (contains),P99.9,6,0.6,us

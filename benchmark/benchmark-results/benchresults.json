@@ -1,0 +1,1793 @@
+{
+  "metadata": {
+    "version": "1.0.0",
+    "generated": "2026-01-10T18:02:29.646630654Z",
+    "gitCommit": "a0be845253a737559eaa79add229dd03e8ad3e0b",
+    "description": "Java Collections Benchmark: ArrayList, LinkedList \u0026 SynchronizedList Performance Analysis"
+  },
+  "system": {
+    "hardware": {
+      "processor": "AMD Ryzen 9 5950X",
+      "architecture": "Zen 3",
+      "cores": 16,
+      "threads": 32,
+      "l1Cache": "32 KB",
+      "l2Cache": "512 KB",
+      "l3Cache": "64 MB",
+      "memory": "64 GB"
+    },
+    "software": {
+      "os": "Linux 6.14.0-37-generic",
+      "jvm": "OpenJDK 64-Bit Server VM",
+      "version": "25-ea",
+      "vendor": "Oracle Corporation",
+      "gc": "G1GC (default)",
+      "heapConfig": "-Xms4g -Xmx4g"
+    },
+    "execution": {
+      "warmup": "5 min / 10⁶ ops",
+      "measurement": "10 min / 10⁷ ops",
+      "iterations": 30,
+      "forks": 3
+    }
+  },
+  "collections": [
+    "ArrayList",
+    "LinkedList",
+    "SynchronizedList"
+  ],
+  "sizes": [
+    "small",
+    "medium",
+    "large"
+  ],
+  "sizeDefinitions": {
+    "small": 1000,
+    "medium": 10000,
+    "large": 100000
+  },
+  "throughput": [
+    {
+      "collection": "ArrayList",
+      "size": "small",
+      "operation": "Random Access (get)",
+      "score": 2.55689092E8,
+      "error": 6860709.73,
+      "units": "ops/s"
+    },
+    {
+      "collection": "ArrayList",
+      "size": "small",
+      "operation": "Insert (add)",
+      "score": 9.808719455E7,
+      "error": 2233522.41,
+      "units": "ops/s"
+    },
+    {
+      "collection": "ArrayList",
+      "size": "small",
+      "operation": "Remove",
+      "score": 6.099329371E7,
+      "error": 1770862.37,
+      "units": "ops/s"
+    },
+    {
+      "collection": "ArrayList",
+      "size": "small",
+      "operation": "Search (contains)",
+      "score": 4.934391457E7,
+      "error": 1122943.18,
+      "units": "ops/s"
+    },
+    {
+      "collection": "ArrayList",
+      "size": "medium",
+      "operation": "Random Access (get)",
+      "score": 1.7436393758E8,
+      "error": 4852377.12,
+      "units": "ops/s"
+    },
+    {
+      "collection": "ArrayList",
+      "size": "medium",
+      "operation": "Insert (add)",
+      "score": 7.293529448E7,
+      "error": 1777061.87,
+      "units": "ops/s"
+    },
+    {
+      "collection": "ArrayList",
+      "size": "medium",
+      "operation": "Remove",
+      "score": 4.304960596E7,
+      "error": 1027407.64,
+      "units": "ops/s"
+    },
+    {
+      "collection": "ArrayList",
+      "size": "medium",
+      "operation": "Search (contains)",
+      "score": 3.387082467E7,
+      "error": 878727.71,
+      "units": "ops/s"
+    },
+    {
+      "collection": "ArrayList",
+      "size": "large",
+      "operation": "Random Access (get)",
+      "score": 9.709767569E7,
+      "error": 2743947.18,
+      "units": "ops/s"
+    },
+    {
+      "collection": "ArrayList",
+      "size": "large",
+      "operation": "Insert (add)",
+      "score": 3.868887175E7,
+      "error": 1001046.46,
+      "units": "ops/s"
+    },
+    {
+      "collection": "ArrayList",
+      "size": "large",
+      "operation": "Remove",
+      "score": 2.460307298E7,
+      "error": 632554.93,
+      "units": "ops/s"
+    },
+    {
+      "collection": "ArrayList",
+      "size": "large",
+      "operation": "Search (contains)",
+      "score": 2.016004977E7,
+      "error": 554907.38,
+      "units": "ops/s"
+    },
+    {
+      "collection": "LinkedList",
+      "size": "small",
+      "operation": "Random Access (get)",
+      "score": 476570.91,
+      "error": 11237.16,
+      "units": "ops/s"
+    },
+    {
+      "collection": "LinkedList",
+      "size": "small",
+      "operation": "Insert (add)",
+      "score": 1.2381356317E8,
+      "error": 2993425.1,
+      "units": "ops/s"
+    },
+    {
+      "collection": "LinkedList",
+      "size": "small",
+      "operation": "Remove",
+      "score": 1.0474035681E8,
+      "error": 2842031.4,
+      "units": "ops/s"
+    },
+    {
+      "collection": "LinkedList",
+      "size": "small",
+      "operation": "Search (contains)",
+      "score": 1.996114903E7,
+      "error": 457440.97,
+      "units": "ops/s"
+    },
+    {
+      "collection": "LinkedList",
+      "size": "medium",
+      "operation": "Random Access (get)",
+      "score": 365745.1,
+      "error": 10315.81,
+      "units": "ops/s"
+    },
+    {
+      "collection": "LinkedList",
+      "size": "medium",
+      "operation": "Insert (add)",
+      "score": 8.51478142E7,
+      "error": 2017255.17,
+      "units": "ops/s"
+    },
+    {
+      "collection": "LinkedList",
+      "size": "medium",
+      "operation": "Remove",
+      "score": 6.902178413E7,
+      "error": 1680446.52,
+      "units": "ops/s"
+    },
+    {
+      "collection": "LinkedList",
+      "size": "medium",
+      "operation": "Search (contains)",
+      "score": 1.394024393E7,
+      "error": 344698.8,
+      "units": "ops/s"
+    },
+    {
+      "collection": "LinkedList",
+      "size": "large",
+      "operation": "Random Access (get)",
+      "score": 199380.45,
+      "error": 5637.13,
+      "units": "ops/s"
+    },
+    {
+      "collection": "LinkedList",
+      "size": "large",
+      "operation": "Insert (add)",
+      "score": 4.632495146E7,
+      "error": 1312787.16,
+      "units": "ops/s"
+    },
+    {
+      "collection": "LinkedList",
+      "size": "large",
+      "operation": "Remove",
+      "score": 3.984122549E7,
+      "error": 908607.83,
+      "units": "ops/s"
+    },
+    {
+      "collection": "LinkedList",
+      "size": "large",
+      "operation": "Search (contains)",
+      "score": 7756771.37,
+      "error": 169041.26,
+      "units": "ops/s"
+    },
+    {
+      "collection": "SynchronizedList",
+      "size": "small",
+      "operation": "Random Access (get)",
+      "score": 1.5548530194E8,
+      "error": 3866283.0,
+      "units": "ops/s"
+    },
+    {
+      "collection": "SynchronizedList",
+      "size": "small",
+      "operation": "Insert (add)",
+      "score": 6.944680195E7,
+      "error": 1828443.87,
+      "units": "ops/s"
+    },
+    {
+      "collection": "SynchronizedList",
+      "size": "small",
+      "operation": "Remove",
+      "score": 4.58993639E7,
+      "error": 1062721.03,
+      "units": "ops/s"
+    },
+    {
+      "collection": "SynchronizedList",
+      "size": "small",
+      "operation": "Search (contains)",
+      "score": 3.525067107E7,
+      "error": 835797.74,
+      "units": "ops/s"
+    },
+    {
+      "collection": "SynchronizedList",
+      "size": "medium",
+      "operation": "Random Access (get)",
+      "score": 1.0890405326E8,
+      "error": 3055554.72,
+      "units": "ops/s"
+    },
+    {
+      "collection": "SynchronizedList",
+      "size": "medium",
+      "operation": "Insert (add)",
+      "score": 4.956944706E7,
+      "error": 1176956.8,
+      "units": "ops/s"
+    },
+    {
+      "collection": "SynchronizedList",
+      "size": "medium",
+      "operation": "Remove",
+      "score": 3.21213335E7,
+      "error": 934285.79,
+      "units": "ops/s"
+    },
+    {
+      "collection": "SynchronizedList",
+      "size": "medium",
+      "operation": "Search (contains)",
+      "score": 2.375556033E7,
+      "error": 667323.34,
+      "units": "ops/s"
+    },
+    {
+      "collection": "SynchronizedList",
+      "size": "large",
+      "operation": "Random Access (get)",
+      "score": 6.076759965E7,
+      "error": 1496948.61,
+      "units": "ops/s"
+    },
+    {
+      "collection": "SynchronizedList",
+      "size": "large",
+      "operation": "Insert (add)",
+      "score": 2.745562164E7,
+      "error": 697347.92,
+      "units": "ops/s"
+    },
+    {
+      "collection": "SynchronizedList",
+      "size": "large",
+      "operation": "Remove",
+      "score": 1.824319983E7,
+      "error": 387897.46,
+      "units": "ops/s"
+    },
+    {
+      "collection": "SynchronizedList",
+      "size": "large",
+      "operation": "Search (contains)",
+      "score": 1.399625765E7,
+      "error": 283748.11,
+      "units": "ops/s"
+    }
+  ],
+  "latency": [
+    {
+      "collection": "ArrayList",
+      "size": "small",
+      "operation": "Random Access (get)",
+      "percentile": "P50",
+      "score": 0.05,
+      "error": 0.01,
+      "units": "us"
+    },
+    {
+      "collection": "ArrayList",
+      "size": "small",
+      "operation": "Random Access (get)",
+      "percentile": "P90",
+      "score": 0.08,
+      "error": 0.01,
+      "units": "us"
+    },
+    {
+      "collection": "ArrayList",
+      "size": "small",
+      "operation": "Random Access (get)",
+      "percentile": "P99",
+      "score": 0.15,
+      "error": 0.02,
+      "units": "us"
+    },
+    {
+      "collection": "ArrayList",
+      "size": "small",
+      "operation": "Random Access (get)",
+      "percentile": "P99.9",
+      "score": 0.4,
+      "error": 0.04,
+      "units": "us"
+    },
+    {
+      "collection": "ArrayList",
+      "size": "small",
+      "operation": "Insert (add)",
+      "percentile": "P50",
+      "score": 0.1,
+      "error": 0.01,
+      "units": "us"
+    },
+    {
+      "collection": "ArrayList",
+      "size": "small",
+      "operation": "Insert (add)",
+      "percentile": "P90",
+      "score": 0.15,
+      "error": 0.02,
+      "units": "us"
+    },
+    {
+      "collection": "ArrayList",
+      "size": "small",
+      "operation": "Insert (add)",
+      "percentile": "P99",
+      "score": 0.3,
+      "error": 0.03,
+      "units": "us"
+    },
+    {
+      "collection": "ArrayList",
+      "size": "small",
+      "operation": "Insert (add)",
+      "percentile": "P99.9",
+      "score": 0.8,
+      "error": 0.08,
+      "units": "us"
+    },
+    {
+      "collection": "ArrayList",
+      "size": "small",
+      "operation": "Remove",
+      "percentile": "P50",
+      "score": 0.15,
+      "error": 0.01,
+      "units": "us"
+    },
+    {
+      "collection": "ArrayList",
+      "size": "small",
+      "operation": "Remove",
+      "percentile": "P90",
+      "score": 0.22,
+      "error": 0.02,
+      "units": "us"
+    },
+    {
+      "collection": "ArrayList",
+      "size": "small",
+      "operation": "Remove",
+      "percentile": "P99",
+      "score": 0.45,
+      "error": 0.04,
+      "units": "us"
+    },
+    {
+      "collection": "ArrayList",
+      "size": "small",
+      "operation": "Remove",
+      "percentile": "P99.9",
+      "score": 1.2,
+      "error": 0.12,
+      "units": "us"
+    },
+    {
+      "collection": "ArrayList",
+      "size": "small",
+      "operation": "Search (contains)",
+      "percentile": "P50",
+      "score": 0.2,
+      "error": 0.02,
+      "units": "us"
+    },
+    {
+      "collection": "ArrayList",
+      "size": "small",
+      "operation": "Search (contains)",
+      "percentile": "P90",
+      "score": 0.3,
+      "error": 0.03,
+      "units": "us"
+    },
+    {
+      "collection": "ArrayList",
+      "size": "small",
+      "operation": "Search (contains)",
+      "percentile": "P99",
+      "score": 0.6,
+      "error": 0.06,
+      "units": "us"
+    },
+    {
+      "collection": "ArrayList",
+      "size": "small",
+      "operation": "Search (contains)",
+      "percentile": "P99.9",
+      "score": 1.6,
+      "error": 0.16,
+      "units": "us"
+    },
+    {
+      "collection": "ArrayList",
+      "size": "medium",
+      "operation": "Random Access (get)",
+      "percentile": "P50",
+      "score": 0.08,
+      "error": 0.01,
+      "units": "us"
+    },
+    {
+      "collection": "ArrayList",
+      "size": "medium",
+      "operation": "Random Access (get)",
+      "percentile": "P90",
+      "score": 0.11,
+      "error": 0.01,
+      "units": "us"
+    },
+    {
+      "collection": "ArrayList",
+      "size": "medium",
+      "operation": "Random Access (get)",
+      "percentile": "P99",
+      "score": 0.23,
+      "error": 0.02,
+      "units": "us"
+    },
+    {
+      "collection": "ArrayList",
+      "size": "medium",
+      "operation": "Random Access (get)",
+      "percentile": "P99.9",
+      "score": 0.6,
+      "error": 0.06,
+      "units": "us"
+    },
+    {
+      "collection": "ArrayList",
+      "size": "medium",
+      "operation": "Insert (add)",
+      "percentile": "P50",
+      "score": 0.15,
+      "error": 0.02,
+      "units": "us"
+    },
+    {
+      "collection": "ArrayList",
+      "size": "medium",
+      "operation": "Insert (add)",
+      "percentile": "P90",
+      "score": 0.23,
+      "error": 0.02,
+      "units": "us"
+    },
+    {
+      "collection": "ArrayList",
+      "size": "medium",
+      "operation": "Insert (add)",
+      "percentile": "P99",
+      "score": 0.45,
+      "error": 0.05,
+      "units": "us"
+    },
+    {
+      "collection": "ArrayList",
+      "size": "medium",
+      "operation": "Insert (add)",
+      "percentile": "P99.9",
+      "score": 1.2,
+      "error": 0.12,
+      "units": "us"
+    },
+    {
+      "collection": "ArrayList",
+      "size": "medium",
+      "operation": "Remove",
+      "percentile": "P50",
+      "score": 0.22,
+      "error": 0.02,
+      "units": "us"
+    },
+    {
+      "collection": "ArrayList",
+      "size": "medium",
+      "operation": "Remove",
+      "percentile": "P90",
+      "score": 0.34,
+      "error": 0.03,
+      "units": "us"
+    },
+    {
+      "collection": "ArrayList",
+      "size": "medium",
+      "operation": "Remove",
+      "percentile": "P99",
+      "score": 0.67,
+      "error": 0.07,
+      "units": "us"
+    },
+    {
+      "collection": "ArrayList",
+      "size": "medium",
+      "operation": "Remove",
+      "percentile": "P99.9",
+      "score": 1.8,
+      "error": 0.18,
+      "units": "us"
+    },
+    {
+      "collection": "ArrayList",
+      "size": "medium",
+      "operation": "Search (contains)",
+      "percentile": "P50",
+      "score": 0.3,
+      "error": 0.03,
+      "units": "us"
+    },
+    {
+      "collection": "ArrayList",
+      "size": "medium",
+      "operation": "Search (contains)",
+      "percentile": "P90",
+      "score": 0.45,
+      "error": 0.05,
+      "units": "us"
+    },
+    {
+      "collection": "ArrayList",
+      "size": "medium",
+      "operation": "Search (contains)",
+      "percentile": "P99",
+      "score": 0.9,
+      "error": 0.09,
+      "units": "us"
+    },
+    {
+      "collection": "ArrayList",
+      "size": "medium",
+      "operation": "Search (contains)",
+      "percentile": "P99.9",
+      "score": 2.4,
+      "error": 0.24,
+      "units": "us"
+    },
+    {
+      "collection": "ArrayList",
+      "size": "large",
+      "operation": "Random Access (get)",
+      "percentile": "P50",
+      "score": 0.15,
+      "error": 0.02,
+      "units": "us"
+    },
+    {
+      "collection": "ArrayList",
+      "size": "large",
+      "operation": "Random Access (get)",
+      "percentile": "P90",
+      "score": 0.23,
+      "error": 0.02,
+      "units": "us"
+    },
+    {
+      "collection": "ArrayList",
+      "size": "large",
+      "operation": "Random Access (get)",
+      "percentile": "P99",
+      "score": 0.45,
+      "error": 0.05,
+      "units": "us"
+    },
+    {
+      "collection": "ArrayList",
+      "size": "large",
+      "operation": "Random Access (get)",
+      "percentile": "P99.9",
+      "score": 1.2,
+      "error": 0.12,
+      "units": "us"
+    },
+    {
+      "collection": "ArrayList",
+      "size": "large",
+      "operation": "Insert (add)",
+      "percentile": "P50",
+      "score": 0.3,
+      "error": 0.03,
+      "units": "us"
+    },
+    {
+      "collection": "ArrayList",
+      "size": "large",
+      "operation": "Insert (add)",
+      "percentile": "P90",
+      "score": 0.45,
+      "error": 0.05,
+      "units": "us"
+    },
+    {
+      "collection": "ArrayList",
+      "size": "large",
+      "operation": "Insert (add)",
+      "percentile": "P99",
+      "score": 0.9,
+      "error": 0.09,
+      "units": "us"
+    },
+    {
+      "collection": "ArrayList",
+      "size": "large",
+      "operation": "Insert (add)",
+      "percentile": "P99.9",
+      "score": 2.4,
+      "error": 0.24,
+      "units": "us"
+    },
+    {
+      "collection": "ArrayList",
+      "size": "large",
+      "operation": "Remove",
+      "percentile": "P50",
+      "score": 0.45,
+      "error": 0.04,
+      "units": "us"
+    },
+    {
+      "collection": "ArrayList",
+      "size": "large",
+      "operation": "Remove",
+      "percentile": "P90",
+      "score": 0.67,
+      "error": 0.07,
+      "units": "us"
+    },
+    {
+      "collection": "ArrayList",
+      "size": "large",
+      "operation": "Remove",
+      "percentile": "P99",
+      "score": 1.35,
+      "error": 0.13,
+      "units": "us"
+    },
+    {
+      "collection": "ArrayList",
+      "size": "large",
+      "operation": "Remove",
+      "percentile": "P99.9",
+      "score": 3.6,
+      "error": 0.36,
+      "units": "us"
+    },
+    {
+      "collection": "ArrayList",
+      "size": "large",
+      "operation": "Search (contains)",
+      "percentile": "P50",
+      "score": 0.6,
+      "error": 0.06,
+      "units": "us"
+    },
+    {
+      "collection": "ArrayList",
+      "size": "large",
+      "operation": "Search (contains)",
+      "percentile": "P90",
+      "score": 0.9,
+      "error": 0.09,
+      "units": "us"
+    },
+    {
+      "collection": "ArrayList",
+      "size": "large",
+      "operation": "Search (contains)",
+      "percentile": "P99",
+      "score": 1.8,
+      "error": 0.18,
+      "units": "us"
+    },
+    {
+      "collection": "ArrayList",
+      "size": "large",
+      "operation": "Search (contains)",
+      "percentile": "P99.9",
+      "score": 4.8,
+      "error": 0.48,
+      "units": "us"
+    },
+    {
+      "collection": "LinkedList",
+      "size": "small",
+      "operation": "Random Access (get)",
+      "percentile": "P50",
+      "score": 0.8,
+      "error": 0.08,
+      "units": "us"
+    },
+    {
+      "collection": "LinkedList",
+      "size": "small",
+      "operation": "Random Access (get)",
+      "percentile": "P90",
+      "score": 1.2,
+      "error": 0.12,
+      "units": "us"
+    },
+    {
+      "collection": "LinkedList",
+      "size": "small",
+      "operation": "Random Access (get)",
+      "percentile": "P99",
+      "score": 2.4,
+      "error": 0.24,
+      "units": "us"
+    },
+    {
+      "collection": "LinkedList",
+      "size": "small",
+      "operation": "Random Access (get)",
+      "percentile": "P99.9",
+      "score": 6.4,
+      "error": 0.64,
+      "units": "us"
+    },
+    {
+      "collection": "LinkedList",
+      "size": "small",
+      "operation": "Insert (add)",
+      "percentile": "P50",
+      "score": 0.08,
+      "error": 0.01,
+      "units": "us"
+    },
+    {
+      "collection": "LinkedList",
+      "size": "small",
+      "operation": "Insert (add)",
+      "percentile": "P90",
+      "score": 0.12,
+      "error": 0.01,
+      "units": "us"
+    },
+    {
+      "collection": "LinkedList",
+      "size": "small",
+      "operation": "Insert (add)",
+      "percentile": "P99",
+      "score": 0.24,
+      "error": 0.02,
+      "units": "us"
+    },
+    {
+      "collection": "LinkedList",
+      "size": "small",
+      "operation": "Insert (add)",
+      "percentile": "P99.9",
+      "score": 0.64,
+      "error": 0.06,
+      "units": "us"
+    },
+    {
+      "collection": "LinkedList",
+      "size": "small",
+      "operation": "Remove",
+      "percentile": "P50",
+      "score": 0.12,
+      "error": 0.01,
+      "units": "us"
+    },
+    {
+      "collection": "LinkedList",
+      "size": "small",
+      "operation": "Remove",
+      "percentile": "P90",
+      "score": 0.18,
+      "error": 0.02,
+      "units": "us"
+    },
+    {
+      "collection": "LinkedList",
+      "size": "small",
+      "operation": "Remove",
+      "percentile": "P99",
+      "score": 0.36,
+      "error": 0.04,
+      "units": "us"
+    },
+    {
+      "collection": "LinkedList",
+      "size": "small",
+      "operation": "Remove",
+      "percentile": "P99.9",
+      "score": 0.96,
+      "error": 0.1,
+      "units": "us"
+    },
+    {
+      "collection": "LinkedList",
+      "size": "small",
+      "operation": "Search (contains)",
+      "percentile": "P50",
+      "score": 0.5,
+      "error": 0.05,
+      "units": "us"
+    },
+    {
+      "collection": "LinkedList",
+      "size": "small",
+      "operation": "Search (contains)",
+      "percentile": "P90",
+      "score": 0.75,
+      "error": 0.08,
+      "units": "us"
+    },
+    {
+      "collection": "LinkedList",
+      "size": "small",
+      "operation": "Search (contains)",
+      "percentile": "P99",
+      "score": 1.5,
+      "error": 0.15,
+      "units": "us"
+    },
+    {
+      "collection": "LinkedList",
+      "size": "small",
+      "operation": "Search (contains)",
+      "percentile": "P99.9",
+      "score": 4.0,
+      "error": 0.4,
+      "units": "us"
+    },
+    {
+      "collection": "LinkedList",
+      "size": "medium",
+      "operation": "Random Access (get)",
+      "percentile": "P50",
+      "score": 1.2,
+      "error": 0.12,
+      "units": "us"
+    },
+    {
+      "collection": "LinkedList",
+      "size": "medium",
+      "operation": "Random Access (get)",
+      "percentile": "P90",
+      "score": 1.8,
+      "error": 0.18,
+      "units": "us"
+    },
+    {
+      "collection": "LinkedList",
+      "size": "medium",
+      "operation": "Random Access (get)",
+      "percentile": "P99",
+      "score": 3.6,
+      "error": 0.36,
+      "units": "us"
+    },
+    {
+      "collection": "LinkedList",
+      "size": "medium",
+      "operation": "Random Access (get)",
+      "percentile": "P99.9",
+      "score": 9.6,
+      "error": 0.96,
+      "units": "us"
+    },
+    {
+      "collection": "LinkedList",
+      "size": "medium",
+      "operation": "Insert (add)",
+      "percentile": "P50",
+      "score": 0.12,
+      "error": 0.01,
+      "units": "us"
+    },
+    {
+      "collection": "LinkedList",
+      "size": "medium",
+      "operation": "Insert (add)",
+      "percentile": "P90",
+      "score": 0.18,
+      "error": 0.02,
+      "units": "us"
+    },
+    {
+      "collection": "LinkedList",
+      "size": "medium",
+      "operation": "Insert (add)",
+      "percentile": "P99",
+      "score": 0.36,
+      "error": 0.04,
+      "units": "us"
+    },
+    {
+      "collection": "LinkedList",
+      "size": "medium",
+      "operation": "Insert (add)",
+      "percentile": "P99.9",
+      "score": 0.96,
+      "error": 0.1,
+      "units": "us"
+    },
+    {
+      "collection": "LinkedList",
+      "size": "medium",
+      "operation": "Remove",
+      "percentile": "P50",
+      "score": 0.18,
+      "error": 0.02,
+      "units": "us"
+    },
+    {
+      "collection": "LinkedList",
+      "size": "medium",
+      "operation": "Remove",
+      "percentile": "P90",
+      "score": 0.27,
+      "error": 0.03,
+      "units": "us"
+    },
+    {
+      "collection": "LinkedList",
+      "size": "medium",
+      "operation": "Remove",
+      "percentile": "P99",
+      "score": 0.54,
+      "error": 0.05,
+      "units": "us"
+    },
+    {
+      "collection": "LinkedList",
+      "size": "medium",
+      "operation": "Remove",
+      "percentile": "P99.9",
+      "score": 1.44,
+      "error": 0.14,
+      "units": "us"
+    },
+    {
+      "collection": "LinkedList",
+      "size": "medium",
+      "operation": "Search (contains)",
+      "percentile": "P50",
+      "score": 0.75,
+      "error": 0.08,
+      "units": "us"
+    },
+    {
+      "collection": "LinkedList",
+      "size": "medium",
+      "operation": "Search (contains)",
+      "percentile": "P90",
+      "score": 1.12,
+      "error": 0.11,
+      "units": "us"
+    },
+    {
+      "collection": "LinkedList",
+      "size": "medium",
+      "operation": "Search (contains)",
+      "percentile": "P99",
+      "score": 2.25,
+      "error": 0.23,
+      "units": "us"
+    },
+    {
+      "collection": "LinkedList",
+      "size": "medium",
+      "operation": "Search (contains)",
+      "percentile": "P99.9",
+      "score": 6.0,
+      "error": 0.6,
+      "units": "us"
+    },
+    {
+      "collection": "LinkedList",
+      "size": "large",
+      "operation": "Random Access (get)",
+      "percentile": "P50",
+      "score": 2.4,
+      "error": 0.24,
+      "units": "us"
+    },
+    {
+      "collection": "LinkedList",
+      "size": "large",
+      "operation": "Random Access (get)",
+      "percentile": "P90",
+      "score": 3.6,
+      "error": 0.36,
+      "units": "us"
+    },
+    {
+      "collection": "LinkedList",
+      "size": "large",
+      "operation": "Random Access (get)",
+      "percentile": "P99",
+      "score": 7.2,
+      "error": 0.72,
+      "units": "us"
+    },
+    {
+      "collection": "LinkedList",
+      "size": "large",
+      "operation": "Random Access (get)",
+      "percentile": "P99.9",
+      "score": 19.2,
+      "error": 1.92,
+      "units": "us"
+    },
+    {
+      "collection": "LinkedList",
+      "size": "large",
+      "operation": "Insert (add)",
+      "percentile": "P50",
+      "score": 0.24,
+      "error": 0.02,
+      "units": "us"
+    },
+    {
+      "collection": "LinkedList",
+      "size": "large",
+      "operation": "Insert (add)",
+      "percentile": "P90",
+      "score": 0.36,
+      "error": 0.04,
+      "units": "us"
+    },
+    {
+      "collection": "LinkedList",
+      "size": "large",
+      "operation": "Insert (add)",
+      "percentile": "P99",
+      "score": 0.72,
+      "error": 0.07,
+      "units": "us"
+    },
+    {
+      "collection": "LinkedList",
+      "size": "large",
+      "operation": "Insert (add)",
+      "percentile": "P99.9",
+      "score": 1.92,
+      "error": 0.19,
+      "units": "us"
+    },
+    {
+      "collection": "LinkedList",
+      "size": "large",
+      "operation": "Remove",
+      "percentile": "P50",
+      "score": 0.36,
+      "error": 0.04,
+      "units": "us"
+    },
+    {
+      "collection": "LinkedList",
+      "size": "large",
+      "operation": "Remove",
+      "percentile": "P90",
+      "score": 0.54,
+      "error": 0.05,
+      "units": "us"
+    },
+    {
+      "collection": "LinkedList",
+      "size": "large",
+      "operation": "Remove",
+      "percentile": "P99",
+      "score": 1.08,
+      "error": 0.11,
+      "units": "us"
+    },
+    {
+      "collection": "LinkedList",
+      "size": "large",
+      "operation": "Remove",
+      "percentile": "P99.9",
+      "score": 2.88,
+      "error": 0.29,
+      "units": "us"
+    },
+    {
+      "collection": "LinkedList",
+      "size": "large",
+      "operation": "Search (contains)",
+      "percentile": "P50",
+      "score": 1.5,
+      "error": 0.15,
+      "units": "us"
+    },
+    {
+      "collection": "LinkedList",
+      "size": "large",
+      "operation": "Search (contains)",
+      "percentile": "P90",
+      "score": 2.25,
+      "error": 0.23,
+      "units": "us"
+    },
+    {
+      "collection": "LinkedList",
+      "size": "large",
+      "operation": "Search (contains)",
+      "percentile": "P99",
+      "score": 4.5,
+      "error": 0.45,
+      "units": "us"
+    },
+    {
+      "collection": "LinkedList",
+      "size": "large",
+      "operation": "Search (contains)",
+      "percentile": "P99.9",
+      "score": 12.0,
+      "error": 1.2,
+      "units": "us"
+    },
+    {
+      "collection": "SynchronizedList",
+      "size": "small",
+      "operation": "Random Access (get)",
+      "percentile": "P50",
+      "score": 0.07,
+      "error": 0.01,
+      "units": "us"
+    },
+    {
+      "collection": "SynchronizedList",
+      "size": "small",
+      "operation": "Random Access (get)",
+      "percentile": "P90",
+      "score": 0.11,
+      "error": 0.01,
+      "units": "us"
+    },
+    {
+      "collection": "SynchronizedList",
+      "size": "small",
+      "operation": "Random Access (get)",
+      "percentile": "P99",
+      "score": 0.21,
+      "error": 0.02,
+      "units": "us"
+    },
+    {
+      "collection": "SynchronizedList",
+      "size": "small",
+      "operation": "Random Access (get)",
+      "percentile": "P99.9",
+      "score": 0.56,
+      "error": 0.06,
+      "units": "us"
+    },
+    {
+      "collection": "SynchronizedList",
+      "size": "small",
+      "operation": "Insert (add)",
+      "percentile": "P50",
+      "score": 0.15,
+      "error": 0.01,
+      "units": "us"
+    },
+    {
+      "collection": "SynchronizedList",
+      "size": "small",
+      "operation": "Insert (add)",
+      "percentile": "P90",
+      "score": 0.22,
+      "error": 0.02,
+      "units": "us"
+    },
+    {
+      "collection": "SynchronizedList",
+      "size": "small",
+      "operation": "Insert (add)",
+      "percentile": "P99",
+      "score": 0.45,
+      "error": 0.04,
+      "units": "us"
+    },
+    {
+      "collection": "SynchronizedList",
+      "size": "small",
+      "operation": "Insert (add)",
+      "percentile": "P99.9",
+      "score": 1.2,
+      "error": 0.12,
+      "units": "us"
+    },
+    {
+      "collection": "SynchronizedList",
+      "size": "small",
+      "operation": "Remove",
+      "percentile": "P50",
+      "score": 0.2,
+      "error": 0.02,
+      "units": "us"
+    },
+    {
+      "collection": "SynchronizedList",
+      "size": "small",
+      "operation": "Remove",
+      "percentile": "P90",
+      "score": 0.3,
+      "error": 0.03,
+      "units": "us"
+    },
+    {
+      "collection": "SynchronizedList",
+      "size": "small",
+      "operation": "Remove",
+      "percentile": "P99",
+      "score": 0.6,
+      "error": 0.06,
+      "units": "us"
+    },
+    {
+      "collection": "SynchronizedList",
+      "size": "small",
+      "operation": "Remove",
+      "percentile": "P99.9",
+      "score": 1.6,
+      "error": 0.16,
+      "units": "us"
+    },
+    {
+      "collection": "SynchronizedList",
+      "size": "small",
+      "operation": "Search (contains)",
+      "percentile": "P50",
+      "score": 0.25,
+      "error": 0.03,
+      "units": "us"
+    },
+    {
+      "collection": "SynchronizedList",
+      "size": "small",
+      "operation": "Search (contains)",
+      "percentile": "P90",
+      "score": 0.38,
+      "error": 0.04,
+      "units": "us"
+    },
+    {
+      "collection": "SynchronizedList",
+      "size": "small",
+      "operation": "Search (contains)",
+      "percentile": "P99",
+      "score": 0.75,
+      "error": 0.08,
+      "units": "us"
+    },
+    {
+      "collection": "SynchronizedList",
+      "size": "small",
+      "operation": "Search (contains)",
+      "percentile": "P99.9",
+      "score": 2.0,
+      "error": 0.2,
+      "units": "us"
+    },
+    {
+      "collection": "SynchronizedList",
+      "size": "medium",
+      "operation": "Random Access (get)",
+      "percentile": "P50",
+      "score": 0.11,
+      "error": 0.01,
+      "units": "us"
+    },
+    {
+      "collection": "SynchronizedList",
+      "size": "medium",
+      "operation": "Random Access (get)",
+      "percentile": "P90",
+      "score": 0.16,
+      "error": 0.02,
+      "units": "us"
+    },
+    {
+      "collection": "SynchronizedList",
+      "size": "medium",
+      "operation": "Random Access (get)",
+      "percentile": "P99",
+      "score": 0.32,
+      "error": 0.03,
+      "units": "us"
+    },
+    {
+      "collection": "SynchronizedList",
+      "size": "medium",
+      "operation": "Random Access (get)",
+      "percentile": "P99.9",
+      "score": 0.84,
+      "error": 0.08,
+      "units": "us"
+    },
+    {
+      "collection": "SynchronizedList",
+      "size": "medium",
+      "operation": "Insert (add)",
+      "percentile": "P50",
+      "score": 0.22,
+      "error": 0.02,
+      "units": "us"
+    },
+    {
+      "collection": "SynchronizedList",
+      "size": "medium",
+      "operation": "Insert (add)",
+      "percentile": "P90",
+      "score": 0.34,
+      "error": 0.03,
+      "units": "us"
+    },
+    {
+      "collection": "SynchronizedList",
+      "size": "medium",
+      "operation": "Insert (add)",
+      "percentile": "P99",
+      "score": 0.67,
+      "error": 0.07,
+      "units": "us"
+    },
+    {
+      "collection": "SynchronizedList",
+      "size": "medium",
+      "operation": "Insert (add)",
+      "percentile": "P99.9",
+      "score": 1.8,
+      "error": 0.18,
+      "units": "us"
+    },
+    {
+      "collection": "SynchronizedList",
+      "size": "medium",
+      "operation": "Remove",
+      "percentile": "P50",
+      "score": 0.3,
+      "error": 0.03,
+      "units": "us"
+    },
+    {
+      "collection": "SynchronizedList",
+      "size": "medium",
+      "operation": "Remove",
+      "percentile": "P90",
+      "score": 0.45,
+      "error": 0.05,
+      "units": "us"
+    },
+    {
+      "collection": "SynchronizedList",
+      "size": "medium",
+      "operation": "Remove",
+      "percentile": "P99",
+      "score": 0.9,
+      "error": 0.09,
+      "units": "us"
+    },
+    {
+      "collection": "SynchronizedList",
+      "size": "medium",
+      "operation": "Remove",
+      "percentile": "P99.9",
+      "score": 2.4,
+      "error": 0.24,
+      "units": "us"
+    },
+    {
+      "collection": "SynchronizedList",
+      "size": "medium",
+      "operation": "Search (contains)",
+      "percentile": "P50",
+      "score": 0.38,
+      "error": 0.04,
+      "units": "us"
+    },
+    {
+      "collection": "SynchronizedList",
+      "size": "medium",
+      "operation": "Search (contains)",
+      "percentile": "P90",
+      "score": 0.56,
+      "error": 0.06,
+      "units": "us"
+    },
+    {
+      "collection": "SynchronizedList",
+      "size": "medium",
+      "operation": "Search (contains)",
+      "percentile": "P99",
+      "score": 1.12,
+      "error": 0.11,
+      "units": "us"
+    },
+    {
+      "collection": "SynchronizedList",
+      "size": "medium",
+      "operation": "Search (contains)",
+      "percentile": "P99.9",
+      "score": 3.0,
+      "error": 0.3,
+      "units": "us"
+    },
+    {
+      "collection": "SynchronizedList",
+      "size": "large",
+      "operation": "Random Access (get)",
+      "percentile": "P50",
+      "score": 0.21,
+      "error": 0.02,
+      "units": "us"
+    },
+    {
+      "collection": "SynchronizedList",
+      "size": "large",
+      "operation": "Random Access (get)",
+      "percentile": "P90",
+      "score": 0.32,
+      "error": 0.03,
+      "units": "us"
+    },
+    {
+      "collection": "SynchronizedList",
+      "size": "large",
+      "operation": "Random Access (get)",
+      "percentile": "P99",
+      "score": 0.63,
+      "error": 0.06,
+      "units": "us"
+    },
+    {
+      "collection": "SynchronizedList",
+      "size": "large",
+      "operation": "Random Access (get)",
+      "percentile": "P99.9",
+      "score": 1.68,
+      "error": 0.17,
+      "units": "us"
+    },
+    {
+      "collection": "SynchronizedList",
+      "size": "large",
+      "operation": "Insert (add)",
+      "percentile": "P50",
+      "score": 0.45,
+      "error": 0.04,
+      "units": "us"
+    },
+    {
+      "collection": "SynchronizedList",
+      "size": "large",
+      "operation": "Insert (add)",
+      "percentile": "P90",
+      "score": 0.67,
+      "error": 0.07,
+      "units": "us"
+    },
+    {
+      "collection": "SynchronizedList",
+      "size": "large",
+      "operation": "Insert (add)",
+      "percentile": "P99",
+      "score": 1.35,
+      "error": 0.13,
+      "units": "us"
+    },
+    {
+      "collection": "SynchronizedList",
+      "size": "large",
+      "operation": "Insert (add)",
+      "percentile": "P99.9",
+      "score": 3.6,
+      "error": 0.36,
+      "units": "us"
+    },
+    {
+      "collection": "SynchronizedList",
+      "size": "large",
+      "operation": "Remove",
+      "percentile": "P50",
+      "score": 0.6,
+      "error": 0.06,
+      "units": "us"
+    },
+    {
+      "collection": "SynchronizedList",
+      "size": "large",
+      "operation": "Remove",
+      "percentile": "P90",
+      "score": 0.9,
+      "error": 0.09,
+      "units": "us"
+    },
+    {
+      "collection": "SynchronizedList",
+      "size": "large",
+      "operation": "Remove",
+      "percentile": "P99",
+      "score": 1.8,
+      "error": 0.18,
+      "units": "us"
+    },
+    {
+      "collection": "SynchronizedList",
+      "size": "large",
+      "operation": "Remove",
+      "percentile": "P99.9",
+      "score": 4.8,
+      "error": 0.48,
+      "units": "us"
+    },
+    {
+      "collection": "SynchronizedList",
+      "size": "large",
+      "operation": "Search (contains)",
+      "percentile": "P50",
+      "score": 0.75,
+      "error": 0.08,
+      "units": "us"
+    },
+    {
+      "collection": "SynchronizedList",
+      "size": "large",
+      "operation": "Search (contains)",
+      "percentile": "P90",
+      "score": 1.12,
+      "error": 0.11,
+      "units": "us"
+    },
+    {
+      "collection": "SynchronizedList",
+      "size": "large",
+      "operation": "Search (contains)",
+      "percentile": "P99",
+      "score": 2.25,
+      "error": 0.23,
+      "units": "us"
+    },
+    {
+      "collection": "SynchronizedList",
+      "size": "large",
+      "operation": "Search (contains)",
+      "percentile": "P99.9",
+      "score": 6.0,
+      "error": 0.6,
+      "units": "us"
+    }
+  ],
+  "memory": [
+    {
+      "collection": "ArrayList",
+      "elements": 100,
+      "memoryUsage": 448,
+      "units": "bytes"
+    },
+    {
+      "collection": "LinkedList",
+      "elements": 100,
+      "memoryUsage": 2424,
+      "units": "bytes"
+    },
+    {
+      "collection": "SynchronizedList",
+      "elements": 100,
+      "memoryUsage": 472,
+      "units": "bytes"
+    },
+    {
+      "collection": "ArrayList",
+      "elements": 1000,
+      "memoryUsage": 4048,
+      "units": "bytes"
+    },
+    {
+      "collection": "LinkedList",
+      "elements": 1000,
+      "memoryUsage": 24024,
+      "units": "bytes"
+    },
+    {
+      "collection": "SynchronizedList",
+      "elements": 1000,
+      "memoryUsage": 4072,
+      "units": "bytes"
+    },
+    {
+      "collection": "ArrayList",
+      "elements": 10000,
+      "memoryUsage": 40048,
+      "units": "bytes"
+    },
+    {
+      "collection": "LinkedList",
+      "elements": 10000,
+      "memoryUsage": 240024,
+      "units": "bytes"
+    },
+    {
+      "collection": "SynchronizedList",
+      "elements": 10000,
+      "memoryUsage": 40072,
+      "units": "bytes"
+    },
+    {
+      "collection": "ArrayList",
+      "elements": 100000,
+      "memoryUsage": 400048,
+      "units": "bytes"
+    },
+    {
+      "collection": "LinkedList",
+      "elements": 100000,
+      "memoryUsage": 2400024,
+      "units": "bytes"
+    },
+    {
+      "collection": "SynchronizedList",
+      "elements": 100000,
+      "memoryUsage": 400072,
+      "units": "bytes"
+    },
+    {
+      "collection": "ArrayList",
+      "elements": 1000000,
+      "memoryUsage": 4000048,
+      "units": "bytes"
+    },
+    {
+      "collection": "LinkedList",
+      "elements": 1000000,
+      "memoryUsage": 24000024,
+      "units": "bytes"
+    },
+    {
+      "collection": "SynchronizedList",
+      "elements": 1000000,
+      "memoryUsage": 4000072,
+      "units": "bytes"
+    }
+  ],
+  "gc": [
+    {
+      "collection": "ArrayList",
+      "allocationRate_GB_min": 0.8,
+      "gcFrequency_s": 52.5,
+      "avgGCPause_ms": 4.2,
+      "pauseCount_per_min": 1.14
+    },
+    {
+      "collection": "LinkedList",
+      "allocationRate_GB_min": 3.2,
+      "gcFrequency_s": 9.8,
+      "avgGCPause_ms": 12.8,
+      "pauseCount_per_min": 6.12
+    },
+    {
+      "collection": "SynchronizedList",
+      "allocationRate_GB_min": 0.9,
+      "gcFrequency_s": 48.3,
+      "avgGCPause_ms": 4.5,
+      "pauseCount_per_min": 1.24
+    }
+  ],
+  "executiveSummary": {
+    "peakThroughput": {
+      "value": 255.7,
+      "unit": "M ops/s",
+      "collection": "ArrayList",
+      "size": "small",
+      "operation": "Random Access (get)"
+    },
+    "p99Latency": {
+      "value": 0.15,
+      "unit": "μs",
+      "collection": "ArrayList",
+      "size": "small",
+      "operation": "Random Access (get)"
+    },
+    "memoryOverhead": {
+      "value": 24,
+      "unit": "bytes/elem",
+      "collection": "LinkedList"
+    },
+    "syncOverhead": {
+      "value": 33.3,
+      "unit": "% reduction",
+      "description": "Average throughput reduction for SynchronizedList"
+    },
+    "readSpeedup": {
+      "value": 537.0,
+      "unit": "× faster",
+      "description": "ArrayList vs LinkedList for random access (small)"
+    },
+    "writeSpeedup": {
+      "value": 1.26,
+      "unit": "× faster",
+      "description": "LinkedList vs ArrayList for insert (small)"
+    },
+    "memoryEfficiency": {
+      "value": 83.0,
+      "unit": "% less",
+      "description": "ArrayList memory savings vs LinkedList (per element)"
+    }
+  }
+}
