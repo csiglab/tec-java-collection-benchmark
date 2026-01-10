@@ -2,5 +2,5 @@
 
 TODO:
 
-- Use a JS Templating Library
+- Use a Client Side JS Templating Library
 - Learn Learn About Databiding.
