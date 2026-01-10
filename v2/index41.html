@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <!-- SEO & Metadata -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Java Collections Benchmark: Performance Analysis</title>
+    <meta name="description" content="Empirical performance analysis of Java ArrayList, LinkedList and SynchronizedList. Methodologically rigorous benchmark with reproducible results.">
+    <meta name="keywords" content="Java performance benchmark, ArrayList, LinkedList, SynchronizedList, JMH, JVM performance, collections framework">
+    <meta name="author" content="Java Performance Research Team">
+    
+    <!-- Open Graph -->
+    <meta property="og:title" content="Java Collections Benchmark Report">
+    <meta property="og:description" content="Comprehensive performance analysis of Java Standard Library collections">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://benchmark.example.com/java-collections-2024">
+    
+    <!-- Tech Stack: Tailwind CSS & ECharts -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    
+    <!-- Theme Configuration -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#2563eb',
+                        primaryDark: '#1d4ed8',
+                        secondary: '#10b981',
+                        danger: '#dc2626',
+                        warning: '#f59e0b',
+                        surface: '#f8fafc',
+                        surfaceDark: '#0f172a'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+                    },
+                    animation: {
+                        'fade-in-up': 'fadeInUp 0.5s ease-out forwards',
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        fadeInUp: {
+                            '0%': { opacity: '0', transform: 'translateY(10px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        /* Custom Styles for Polish */
+        body {
+            font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: #475569;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Chart Loading Skeleton */
+        .chart-container { 
+            height: 450px; 
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+            border-radius: 0.5rem;
+            transition: all 0.3s ease;
+        }
+        
+        .chart-skeleton {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(110deg, #f1f5f9 8%, #e2e8f0 18%, #f1f5f9 33%);
+            background-size: 200% 100%;
+            animation: shine 1.5s linear infinite;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .dark .chart-skeleton {
+            background: linear-gradient(110deg, #1e293b 8%, #334155 18%, #1e293b 33%);
+        }
+
+        @keyframes shine {
+            to {
+                background-position-x: -200%;
+            }
+        }
+        
+        .chart-loaded .chart-skeleton {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* TOC Active State */
+        .toc-item {
+            position: relative;
+            transition: all 0.2s ease;
+        }
+        .toc-item.active {
+            color: #2563eb;
+            background-color: rgba(37, 99, 235, 0.1);
+            font-weight: 600;
+        }
+        .toc-item.active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            height: 70%;
+            width: 3px;
+            background-color: #2563eb;
+            border-radius: 0 2px 2px 0;
+        }
+
+        /* Sticky Header Adjustment */
+        section {
+            scroll-margin-top: 140px;
+        }
+
+        /* Glassmorphism utilities */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+        .dark .glass-panel {
+            background: rgba(30, 41, 59, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased selection:bg-blue-500 selection:text-white transition-colors duration-300">
+
+    <!-- Header -->
+    <header class="fixed top-0 w-full z-50 glass-panel shadow-sm border-b border-slate-200 dark:border-slate-800 transition-all duration-300" id="main-header">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 py-4">
+                
+                <!-- Branding -->
+                <div class="flex items-start md:items-center gap-4">
+                    <div class="flex-shrink-0 p-2.5 bg-blue-600 rounded-lg shadow-lg shadow-blue-500/30">
+                        <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.384-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h1 class="text-xl font-bold tracking-tight text-slate-900 dark:text-white leading-none">Java Benchmark</h1>
+                            <span class="px-2 py-0.5 text-xs font-semibold bg-blue-100 text-blue-700 rounded-full border border-blue-200 dark:bg-blue-900/30 dark:text-blue-300 dark:border-blue-800">2024</span>
+                        </div>
+                        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">ArrayList vs LinkedList vs SynchronizedList</p>
+                    </div>
+                </div>
+
+                <!-- Controls -->
+                <div class="flex items-center gap-4 w-full md:w-auto overflow-x-auto pb-1 md:pb-0 no-scrollbar">
+                    <!-- Theme Toggle -->
+                    <button id="theme-toggle" aria-label="Toggle theme" class="flex-shrink-0 p-2 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                        <!-- Sun Icon -->
+                        <svg id="sun-icon" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                        </svg>
+                        <!-- Moon Icon -->
+                        <svg id="moon-icon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                        </svg>
+                    </button>
+
+                    <!-- Navigation -->
+                    <nav class="flex items-center space-x-1 text-sm font-medium" aria-label="Table of contents">
+                        <a href="#introduction" class="toc-item px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-slate-100 dark:hover:bg-slate-800">Overview</a>
+                        <a href="#sut" class="toc-item px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-slate-100 dark:hover:bg-slate-800">System</a>
+                        <a href="#results" class="toc-item px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-slate-100 dark:hover:bg-slate-800">Results</a>
+                        <a href="#conclusions" class="toc-item px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-slate-100 dark:hover:bg-slate-800">Conclusions</a>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-16 max-w-7xl">
+
+        <!-- Introduction Section -->
+        <section id="introduction" class="mb-16 animate-fade-in-up">
+            <div class="relative overflow-hidden bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-lg">
+                <!-- Decor -->
+                <div class="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 rounded-full bg-blue-500/10 blur-3xl pointer-events-none"></div>
+                <div class="absolute bottom-0 left-0 -ml-16 -mb-16 w-64 h-64 rounded-full bg-purple-500/10 blur-3xl pointer-events-none"></div>
+
+                <div class="relative p-8 md:p-12">
+                    <div class="flex flex-col lg:flex-row gap-12">
+                        <!-- Text Content -->
+                        <div class="lg:w-2/3">
+                            <h2 class="text-3xl font-bold text-slate-900 dark:text-white mb-6">Executive Summary</h2>
+                            <p class="text-lg text-slate-600 dark:text-slate-300 leading-relaxed mb-6">
+                                This report presents an empirical study benchmarking three fundamental Java Collections Framework implementations under controlled conditions. We quantify performance characteristics, memory behavior, and concurrency overhead across diverse workload patterns using JMH (Java Microbenchmark Harness).
+                            </p>
+                            
+                            <!-- Research Questions -->
+                            <div class="grid sm:grid-cols-2 gap-4 mt-8">
+                                <div class="flex items-start gap-3 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 hover:border-blue-200 dark:hover:border-blue-900 transition-colors">
+                                    <div class="flex-shrink-0 w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center text-blue-600 dark:text-blue-400 font-bold text-sm">1</div>
+                                    <div>
+                                        <h4 class="font-semibold text-slate-900 dark:text-white">Time Complexity</h4>
+                                        <p class="text-sm text-slate-500 dark:text-slate-400">Real-world impact of O(1) vs O(n) operations.</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-start gap-3 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 hover:border-purple-200 dark:hover:border-purple-900 transition-colors">
+                                    <div class="flex-shrink-0 w-8 h-8 rounded-full bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center text-purple-600 dark:text-purple-400 font-bold text-sm">2</div>
+                                    <div>
+                                        <h4 class="font-semibold text-slate-900 dark:text-white">Memory & GC</h4>
+                                        <p class="text-sm text-slate-500 dark:text-slate-400">Overhead analysis and garbage collection pressure.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Metrics Sidebar -->
+                        <div class="lg:w-1/3 space-y-6">
+                            <!-- Key Stat -->
+                            <div class="bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 p-6 rounded-xl border border-blue-100 dark:border-blue-900/50">
+                                <h3 class="text-sm font-semibold text-blue-600 dark:text-blue-400 uppercase tracking-wider mb-2">Best Read Performance</h3>
+                                <div class="text-4xl font-bold text-slate-900 dark:text-white mb-1">3.2×</div>
+                                <p class="text-sm text-slate-500 dark:text-slate-400">ArrayList vs LinkedList on random access</p>
+                            </div>
+
+                            <!-- Environment Summary -->
+                            <div class="bg-slate-50 dark:bg-slate-800/50 p-6 rounded-xl border border-slate-100 dark:border-slate-800">
+                                <h3 class="text-sm font-semibold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
+                                    <svg class="w-4 h-4 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                    Test Conditions
+                                </h3>
+                                <ul class="space-y-2 text-sm text-slate-600 dark:text-slate-300">
+                                    <li class="flex justify-between"><span>JVM:</span> <span class="font-mono text-xs bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 rounded">OpenJDK 21</span></li>
+                                    <li class="flex justify-between"><span>Iterations:</span> <span class="font-mono">30 runs</span></li>
+                                    <li class="flex justify-between"><span>Forks:</span> <span class="font-mono">3 JVMs</span></li>
+                                    <li class="flex justify-between"><span>Confidence:</span> <span class="font-mono">±2.1%</span></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- System Under Test -->
+        <section id="sut" class="mb-16 scroll-mt-32">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="p-2 bg-indigo-100 dark:bg-indigo-900/30 rounded-lg text-indigo-600 dark:text-indigo-400">
+                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"/></svg>
+                </div>
+                <h2 class="text-2xl font-bold text-slate-900 dark:text-white">System Under Test</h2>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-6">
+                <!-- Software -->
+                <div class="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 p-6">
+                    <h3 class="text-lg font-semibold text-slate-900 dark:text-white mb-4 pb-2 border-b border-slate-100 dark:border-slate-800">Software Environment</h3>
+                    <dl class="space-y-3">
+                        <div class="flex justify-between">
+                            <dt class="text-sm font-medium text-slate-500 dark:text-slate-400">Runtime</dt>
+                            <dd class="text-sm font-mono text-slate-900 dark:text-slate-200">OpenJDK 64-Bit</dd>
+                        </div>
+                        <div class="flex justify-between">
+                            <dt class="text-sm font-medium text-slate-500 dark:text-slate-400">Version</dt>
+                            <dd class="text-sm font-mono text-slate-900 dark:text-slate-200">21.0.1+12-LTS</dd>
+                        </div>
+                        <div class="flex justify-between">
+                            <dt class="text-sm font-medium text-slate-500 dark:text-slate-400">VM</dt>
+                            <dd class="text-sm font-mono text-slate-900 dark:text-slate-200">Eclipse Adoptium</dd>
+                        </div>
+                        <div class="flex justify-between">
+                            <dt class="text-sm font-medium text-slate-500 dark:text-slate-400">GC</dt>
+                            <dd class="text-sm font-mono text-slate-900 dark:text-slate-200">G1GC</dd>
+                        </div>
+                        <div class="flex justify-between items-center bg-slate-50 dark:bg-slate-800/50 p-2 rounded">
+                            <dt class="text-sm font-medium text-slate-500 dark:text-slate-400">Heap Args</dt>
+                            <dd class="text-xs font-mono text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30 px-2 py-1 rounded">-Xms4g -Xmx4g</dd>
+                        </div>
+                    </dl>
+                </div>
+
+                <!-- Hardware -->
+                <div class="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 p-6">
+                    <h3 class="text-lg font-semibold text-slate-900 dark:text-white mb-4 pb-2 border-b border-slate-100 dark:border-slate-800">Hardware Configuration</h3>
+                    <dl class="space-y-3">
+                        <div class="flex justify-between">
+                            <dt class="text-sm font-medium text-slate-500 dark:text-slate-400">Processor</dt>
+                            <dd class="text-sm font-mono text-slate-900 dark:text-slate-200">AMD Ryzen 9 5950X</dd>
+                        </div>
+                        <div class="flex justify-between">
+                            <dt class="text-sm font-medium text-slate-500 dark:text-slate-400">Cores / Threads</dt>
+                            <dd class="text-sm font-mono text-slate-900 dark:text-slate-200">16 / 32</dd>
+                        </div>
+                        <div class="flex justify-between">
+                            <dt class="text-sm font-medium text-slate-500 dark:text-slate-400">L3 Cache</dt>
+                            <dd class="text-sm font-mono text-slate-900 dark:text-slate-200">64 MB</dd>
+                        </div>
+                        <div class="flex justify-between">
+                            <dt class="text-sm font-medium text-slate-500 dark:text-slate-400">RAM</dt>
+                            <dd class="text-sm font-mono text-slate-900 dark:text-slate-200">64GB DDR4-3200</dd>
+                        </div>
+                        <div class="flex justify-between items-center bg-slate-50 dark:bg-slate-800/50 p-2 rounded">
+                            <dt class="text-sm font-medium text-slate-500 dark:text-slate-400">OS</dt>
+                            <dd class="text-xs font-mono text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/30 px-2 py-1 rounded">Linux 6.5.0-9-generic</dd>
+                        </div>
+                    </dl>
+                </div>
+            </div>
+        </section>
+
+        <!-- Results Section -->
+        <section id="results" class="mb-16 scroll-mt-32">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                <div class="flex items-center gap-3">
+                    <div class="p-2 bg-pink-100 dark:bg-pink-900/30 rounded-lg text-pink-600 dark:text-pink-400">
+                        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"/></svg>
+                    </div>
+                    <h2 class="text-2xl font-bold text-slate-900 dark:text-white">Benchmark Results</h2>
+                </div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden">
+                <!-- Tab Headers -->
+                <div class="border-b border-slate-200 dark:border-slate-800 flex overflow-x-auto no-scrollbar" role="tablist">
+                    <button class="tab-btn px-6 py-4 text-sm font-medium whitespace-nowrap border-b-2 border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 focus:outline-none transition-colors active-tab" data-target="overview-tab" role="tab">Overview</button>
+                    <button class="tab-btn px-6 py-4 text-sm font-medium whitespace-nowrap border-b-2 border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 focus:outline-none transition-colors" data-target="throughput-tab" role="tab">Throughput</button>
+                    <button class="tab-btn px-6 py-4 text-sm font-medium whitespace-nowrap border-b-2 border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 focus:outline-none transition-colors" data-target="latency-tab" role="tab">Latency</button>
+                    <button class="tab-btn px-6 py-4 text-sm font-medium whitespace-nowrap border-b-2 border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 focus:outline-none transition-colors" data-target="memory-tab" role="tab">Memory</button>
+                </div>
+
+                <!-- Tab Content -->
+                <div class="p-6">
+                    <!-- Overview Tab -->
+                    <div id="overview-tab" class="tab-content block animate-fade-in-up">
+                        <div class="grid lg:grid-cols-3 gap-6 mb-8">
+                            <!-- Stat Cards -->
+                            <div class="bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-900/20 dark:to-teal-900/20 p-5
